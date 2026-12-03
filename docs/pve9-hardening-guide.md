@@ -93,6 +93,8 @@ By continuing to use this document you acknowledge that you have read, understoo
          - [2.3.1 Install Trusted Certificates](#231-install-trusted-certificates)
          - [2.3.2 Automate Certificate Renewal](#232-automate-certificate-renewal)
          - [2.3.3 Protect the GUI with Fail2Ban](#233-protect-the-gui-with-fail2ban)
+         - [2.3.4 Harden the pveproxy daemon](#234-harden-the-pveproxy-daemon)
+         - [2.3.5 Restrict Cipher Suites](#235-restrict-cipher-suites)
    - [3 Cluster Protections](#3-cluster-protections)
       - [3.1 Provide Redundant Corosync Links](#31-provide-redundant-corosync-links)
       - [3.2 Secure Inter-Node Communication](#32-secure-inter-node-communication)
@@ -1309,6 +1311,73 @@ Blocks brute-force attempts.
 - [ ] NO  - Control not implemented
 
 ---
+
+##### 2.3.4 Harden the pveproxy daemon 
+
+**Level 1**
+
+**Description**\
+Disables both the gzip HTTP response compression and add HTTP Security Headers.
+
+**Measures**
+
+- Add to or create `/etc/default/pveproxy`:
+
+   ```ini
+   # Disable HTTP compression (mitigates BREACH-style attacks)
+   COMPRESSION=0
+
+   # Disable TLS 1.2
+   DISABLE_TLS_1_2=1
+
+   # HSTS Header
+   HTTP_HEADER="
+   Strict-Transport-Security:max-age=31536000;includeSubDomains;
+   X-Content-Type-Options:nosniff;
+   X-Frame-Options:DENY;
+   Referrer-Policy:no-referrer;
+   Permissions-Policy=geolocation=(),camera=(),microphone=()
+   "
+   ```
+
+- Restart pveproxy `systemctl restart pveproxy`
+- Check pveproxy status:
+   - `systemctl show pveproxy --property=Environment`
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+
+---
+
+##### 2.3.5 Restrict Cipher Suites
+
+**Level 1**
+
+**Description**\
+Restrict the ciphers used.
+
+**Measures**
+
+- Add to or create `/etc/ssl/openssl-proxmox.cnf`:
+
+   ```ini
+   CipherString = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+   MinProtocol = TLSv1.3
+   ```
+
+- Restart pveproxy `systemctl restart pveproxy`
+- Check pveproxy status:
+   - `openssl s_client -connect localhost:8006 -tls1_2`
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+
+---
+
 
 ### 3 Cluster Protections
 
