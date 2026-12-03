@@ -93,6 +93,7 @@ By continuing to use this document you acknowledge that you have read, understoo
          - [2.3.1 Install Trusted Certificates](#231-install-trusted-certificates)
          - [2.3.2 Automate Certificate Renewal](#232-automate-certificate-renewal)
          - [2.3.3 Protect the GUI with Fail2Ban](#233-protect-the-gui-with-fail2ban)
+         - [2.3.4 Harden the pveproxy daemon](#234-harden-the-pveproxy-daemon)
    - [3 Cluster Protections](#3-cluster-protections)
       - [3.1 Provide Redundant Corosync Links](#31-provide-redundant-corosync-links)
       - [3.2 Secure Inter-Node Communication](#32-secure-inter-node-communication)
@@ -1302,6 +1303,41 @@ Blocks brute-force attempts.
    - `fail2ban-client status`
    - `fail2ban-client status sshd`
    - `fail2ban-client status proxmox`
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+
+---
+
+##### 2.3.4 Harden the pveproxy daemon 
+
+**Level 1**
+
+**Description**\
+Disables the gzip HTTP response compression, disables TLS 1.2, and enables only TLS 1.3 ciphers.
+
+**Measures**
+
+- Add to or create `/etc/default/pveproxy`:
+
+   ```ini
+   # Disable HTTP compression (mitigates BREACH-style attacks)
+   COMPRESSION=0
+
+   # Disable TLS 1.2
+   DISABLE_TLS_1_2=1
+
+   # Enable only TLS 1.3 ciphers
+   CIPHERSUITES="TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+   ```
+
+- Restart pveproxy `systemctl restart pveproxy.service spiceproxy.service`
+- Check pveproxy status:
+   - `pveproxy status` should show `running`
+   - `openssl s_client -connect localhost:8006 -tls1_3 </dev/null | grep "Compression:"` should show `Compression: NONE`
+   - `openssl s_client -connect localhost:8006 -tls1_2 </dev/null` should show `Secure Renegotiation IS NOT supported`
 
 **Execution Status**
 
