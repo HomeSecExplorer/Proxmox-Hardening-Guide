@@ -1,6 +1,20 @@
 # Proxmox VE 8.x Hardening Guide
 
-### Version 0.9.5 - February 09, 2026
+### Version 0.9.6 - December 09, 2026
+
+> [!WARNING]
+> **End of Life**
+>
+> Proxmox VE 8 reached its vendor end of life in August 2026.
+>
+> This guide is retained for historical reference and migration planning.
+> It is no longer recommended as a security baseline for new production
+> deployments.
+>
+> Upgrade to a supported Proxmox VE release and use the
+> [Proxmox VE 9 Hardening Guide](pve9-hardening-guide.md).
+>
+> Hardening measures cannot compensate for missing vendor security updates.
 
 ### Author: [HomeSecExplorer](https://github.com/HomeSecExplorer)
 
@@ -70,13 +84,13 @@ By continuing to use this document you acknowledge that you have read, understoo
          - [1.2.6 Review/Configure Kernel Samepage Merging (KSM)](#126-reviewconfigure-kernel-samepage-merging-ksm)
          - [1.2.7 Avoid LXC - Run Container Platforms Inside VMs](#127-avoid-lxc---run-container-platforms-inside-vms)
          - [1.2.8 Unprivileged Containers by Default](#128-unprivileged-containers-by-default)
-         - [1.3 SDN Hardening](#13-sdn-hardening)
-            - [1.3.1 SDN Baseline (Zones, VNets, Isolation)](#131-sdn-baseline-zones-vnets-isolation)
-            - [1.3.2 SDN Firewall Defaults (VNet‑level)](#132-sdn-firewall-defaults-vnetlevel)
-            - [1.3.3 DHCP/RA Guard on VNets](#133-dhcpra-guard-on-vnets)
-            - [1.3.4 SDN Overlay Transport Hardening (VXLAN)](#134-sdn-overlay-transport-hardening-vxlan)
-            - [1.3.5 EVPN/BGP Controller Hardening](#135-evpnbgp-controller-hardening)
-            - [1.3.6 Bridge & Kernel Settings for SDN](#136-bridge--kernel-settings-for-sdn)
+      - [1.3 SDN Hardening](#13-sdn-hardening)
+         - [1.3.1 SDN Baseline (Zones, VNets, Isolation)](#131-sdn-baseline-zones-vnets-isolation)
+         - [1.3.2 SDN Firewall Defaults (VNet‑level)](#132-sdn-firewall-defaults-vnetlevel)
+         - [1.3.3 DHCP/RA Guard on VNets](#133-dhcpra-guard-on-vnets)
+         - [1.3.4 SDN Overlay Transport Hardening (VXLAN)](#134-sdn-overlay-transport-hardening-vxlan)
+         - [1.3.5 EVPN/BGP Controller Hardening](#135-evpnbgp-controller-hardening)
+         - [1.3.6 Bridge & Kernel Settings for SDN](#136-bridge--kernel-settings-for-sdn)
    - [2 Users, API and GUI](#2-users-api-and-gui)
       - [2.1 Users](#21-users)
          - [2.1.1 Use Personalized Accounts](#211-use-personalized-accounts)
@@ -267,12 +281,14 @@ secure permissions, basic hardening of SSH, and kernel parameter tuning.
 >    - Or keep `PermitRootLogin yes` **and** set `PasswordAuthentication no`.
 >    - Ensure `PubkeyAuthentication yes`.
 > - **Option B (recommended):** restrict root SSH to management subnets using a Match block:
-> ```
+>
+> ```ini
 > PermitRootLogin no
 > Match Address <<10.0.10.0/24,10.0.20.0/24>>
 >   PermitRootLogin yes
 > Match all
 > ```
+>
 
 > [!NOTE]
 > Skip CIS Debian 12 Benchmark § 4 *Host-Based Firewall* **if** you enable the PVE Firewall in control [1.2.4](#124-enable-the-pve-firewall) of this guide.
@@ -311,7 +327,8 @@ May impact certain workloads or third-party software.
 > Do **not** enable `DisableForwarding yes` globally.
 >
 > **Safer alternative:** allow TCP forwarding **only** for cluster‑internal root sessions
-> ```
+>
+> ```ini
 > DisableForwarding yes
 > Match User root Address <<10.0.10.0/24,10.0.20.0/24>>
 >   DisableForwarding no
@@ -320,6 +337,7 @@ May impact certain workloads or third-party software.
 >   AllowAgentForwarding no
 >   PermitTunnel no
 > ```
+>
 
 > [!TIP]
 > For Ansible automation, check out the *ansible-lockdown* role for Debian 12 CIS.
@@ -1954,3 +1972,4 @@ All CIS control references - section numbers (e.g., **1.1.1**), Level tags (**Le
 | 0.9.3   | 2025-12-30 | HomeSecExplorer     | Extend `pve`-command examples in some sections; minor changes |   --------  |
 | 0.9.4   | 2026-01-12 | HomeSecExplorer     | added: 2.1.5, Design principles                |   --------  |
 | 0.9.5   | 2026-02-09 | 23hp                | fix: 1.1.1, sshd Match 'End'                   | HomeSecExplorer |
+| 0.9.6   | 2026-12-09 | HomeSecExplorer     | Marked guide as legacy following vendor end of life | HomeSecExplorer |

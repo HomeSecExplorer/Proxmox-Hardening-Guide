@@ -5,6 +5,35 @@ For detailed changes, please refer to **Section Change Notes** within each guide
 
 ---
 
+## 2026-12-09
+
+Thanks to [wesgeorge](https://github.com/wesgeorge) and [JamesOBenson](https://github.com/JamesOBenson)
+
+**PVE9:**
+
+- Added 2.2.5 API token security policies and 2.3.4–2.3.7 pveproxy hardening.
+- Added live migration, CephX, and cluster quorum and HA fencing guidance.
+- Added 6 Operational Security and 7 Guest and Workload Isolation.
+- Reworked Debian CIS guidance and documented the rsync package exception.
+
+**PBS4:**
+
+- Added 2.3.4 TLS cipher configuration and 6 Operational Security.
+- Expanded datastore protection, backup monitoring, and ransomware recovery guidance.
+- Reworked Debian CIS and host configuration backup guidance.
+
+**PVE8:**
+
+- Added an end-of-life notice.
+
+**PBS3:**
+
+- Added an end-of-life notice.
+
+**README:**
+
+- Added guide maintenance status and marked PVE8 and PBS3 as legacy.
+
 ## 2026-02-09
 
 Thanks to 23hp

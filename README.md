@@ -8,8 +8,8 @@
 
 [![PVE9](https://img.shields.io/badge/PVE9-orange)](docs/pve9-hardening-guide.md)
 [![PBS4](https://img.shields.io/badge/PBS4-orange)](docs/pbs4-hardening-guide.md)
-[![PVE8](https://img.shields.io/badge/PVE8-orange)](docs/pve8-hardening-guide.md)
-[![PBS3](https://img.shields.io/badge/PBS3-orange)](docs/pbs3-hardening-guide.md)
+[![PVE8 - EOL](https://img.shields.io/badge/PVE8-orange)](docs/pve8-hardening-guide.md)
+[![PBS3 - EOL](https://img.shields.io/badge/PBS3-orange)](docs/pbs3-hardening-guide.md)
 
 The **Proxmox Hardening Guide** project provides structured, actionable recommendations to secure
 **Proxmox Virtual Environment (PVE 9.x & 8.x)** and **Proxmox Backup Server (PBS 4.x & 3.x)**.
@@ -52,6 +52,8 @@ Some steps are flagged with “Controls have **not** yet been validated.” If y
 
 #### PVE 8 guide - items to validate
 
+**EOL**
+
 - 1.1.2 - Apply Debian 12 CIS Level 2
 - 1.1.4 - ssh-audit: step 6 (connection rate throttling) on clusters
 - 1.1.5 - Enable Full-Disk Encryption
@@ -62,6 +64,8 @@ Some steps are flagged with “Controls have **not** yet been validated.” If y
 - 5.3.2 - Rootkit Detection
 
 #### PBS 3 guide - items to validate
+
+**EOL**
 
 - 1.1.2 - Apply Debian 12 CIS Level 2
 - 1.1.5 - Enable Full-Disk Encryption (including Ceph OSD impact/performance validation)
@@ -78,12 +82,20 @@ Some steps are flagged with “Controls have **not** yet been validated.” If y
 
 Choose the guide for your version: PVE 9 hardening, PBS 4 hardening, PVE 8 hardening, or PBS 3 hardening:
 
-| Guide | Product | Guide Version | Path |
-|-------|---------|---------|------|
-| **PVE 9** | Proxmox Virtual Environment 9.x | 0.9.2 - 09 February 2026 | [`docs/pve9-hardening-guide.md`](docs/pve9-hardening-guide.md) |
-| **PBS 4** | Proxmox Backup Server 4.x | 0.9.1 - 12 January 2026 | [`docs/pbs4-hardening-guide.md`](docs/pbs4-hardening-guide.md) |
-| **PVE 8** | Proxmox Virtual Environment 8.x | 0.9.5 - 09 February 2026 | [`docs/pve8-hardening-guide.md`](docs/pve8-hardening-guide.md) |
-| **PBS 3** | Proxmox Backup Server 3.x | 0.9.4 - 12 January 2026 | [`docs/pbs3-hardening-guide.md`](docs/pbs3-hardening-guide.md) |
+| Guide | Product | Guide Version | Path | Status |
+|-------|---------|---------------|------|--------|
+| **PVE 9** | Proxmox Virtual Environment 9.x | 0.10.0 - December 09, 2026 | [`docs/pve9-hardening-guide.md`](docs/pve9-hardening-guide.md) | Actively maintained |
+| **PBS 4** | Proxmox Backup Server 4.x | 0.10.0 - December 09, 2026 | [`docs/pbs4-hardening-guide.md`](docs/pbs4-hardening-guide.md) | Actively maintained |
+| **PVE 8** | Proxmox Virtual Environment 8.x | 0.9.6 - 09 December 2026 | [`docs/pve8-hardening-guide.md`](docs/pve8-hardening-guide.md) | Legacy / EOL |
+| **PBS 3** | Proxmox Backup Server 3.x | 0.9.5 - 09 December 2026 | [`docs/pbs3-hardening-guide.md`](docs/pbs3-hardening-guide.md) | Legacy / EOL |
+
+> [!NOTE]
+> Legacy guides remain available for historical reference and migration
+> planning. New security controls and compatibility testing primarily
+> target supported product releases.
+>
+> The availability of a hardening guide does not imply continued vendor
+> support for the corresponding product version.
 
 **Key Benefits:**
 

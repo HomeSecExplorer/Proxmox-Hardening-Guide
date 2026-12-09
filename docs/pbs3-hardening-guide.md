@@ -1,6 +1,20 @@
 # Proxmox Backup Server 3.x Hardening Guide
 
-### Version 0.9.4 - January 12, 2026
+### Version 0.9.5 - December 09, 2026
+
+> [!WARNING]
+> **End of Life**
+>
+> Proxmox Backup Server 3 reached its vendor end of life in August 2026.
+>
+> This guide is retained for historical reference and migration planning.
+> It is no longer recommended as a security baseline for new production
+> deployments.
+>
+> Upgrade to a supported Proxmox Backup Server release and use the
+> [Proxmox Backup Server 4 Hardening Guide](pbs4-hardening-guide.md).
+>
+> Hardening measures cannot compensate for missing vendor security updates.
 
 ### Author: [HomeSecExplorer](https://github.com/HomeSecExplorer)
 
@@ -1576,3 +1590,4 @@ All CIS control references - section numbers (e.g., **1.1.1**), Level tags (**Le
 | 0.9.2   | 2025-10-05 | HomeSecExplorer     | Remove 1.2.4 relatime and ZFS atime=off; 1.2.5 noatime mount options |   --------  |
 | 0.9.3   | 2025-12-30 | HomeSecExplorer     | Extend `proxmox-backup-manager`-command examples in some sections; minor changes |   --------  |
 | 0.9.4   | 2026-01-12 | HomeSecExplorer     | added: 2.1.5, Design principles                |   --------  |
+| 0.9.5   | 2026-12-09 | HomeSecExplorer     | Marked guide as legacy following vendor end of life | HomeSecExplorer |

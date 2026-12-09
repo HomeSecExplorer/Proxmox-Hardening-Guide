@@ -1,6 +1,6 @@
 # Proxmox VE 9.x Hardening Guide
 
-### Version 0.9.2 - February 09, 2026
+### Version 0.10.0 - December 09, 2026
 
 ### Author: [HomeSecExplorer](https://github.com/HomeSecExplorer)
 
@@ -57,48 +57,58 @@ By continuing to use this document you acknowledge that you have read, understoo
          - [1.1.2 Apply Debian 13 CIS Level 2](#112-apply-debian-13-cis-level-2)
          - [1.1.3 Configure Automatic Security Updates](#113-configure-automatic-security-updates)
          - [1.1.4 Apply ssh-audit Hardening Profile](#114-apply-ssh-audit-hardening-profile)
-         - [1.1.5 Enable Full-Disk Encryption](#115-enable-full-disk-encryption)
+         - [1.1.5 Encrypt Storage at Rest](#115-encrypt-storage-at-rest)
          - [1.1.6 Dedicated Filesystem for /var/lib/vz](#116-dedicated-filesystem-for-varlibvz)
+         - [1.1.7 Enable Debian “non-free-firmware” Repositories](#117-enable-debian-non-free-firmware-repositories)
+         - [1.1.8 Install CPU microcode](#118-install-cpu-microcode)
       - [1.2 Base PVE](#12-base-pve)
          - [1.2.1 Secure Boot](#121-secure-boot)
             - [1.2.1.1 Enable UEFI Secure Boot](#1211-enable-uefi-secure-boot)
             - [1.2.1.2 Kernel Lockdown (Integrity Mode)](#1212-kernel-lockdown-integrity-mode)
          - [1.2.2 Network Separation](#122-network-separation)
-         - [1.2.3 Maintain a Valid Proxmox Subscription](#123-maintain-a-valid-proxmox-subscription)
+         - [1.2.3 Maintain an Appropriate Update Repository](#123-maintain-an-appropriate-update-repository)
          - [1.2.4 Enable the PVE Firewall](#124-enable-the-pve-firewall)
          - [1.2.5 PVE Firewall - Default FORWARD Policy “DROP”](#125-pve-firewall---default-forward-policy-drop)
          - [1.2.6 Review/Configure Kernel Samepage Merging (KSM)](#126-reviewconfigure-kernel-samepage-merging-ksm)
          - [1.2.7 Avoid LXC/OCI - Run Container Platforms Inside VMs](#127-avoid-lxcoci---run-container-platforms-inside-vms)
          - [1.2.8 Unprivileged Containers by Default](#128-unprivileged-containers-by-default)
-         - [1.3 SDN Hardening](#13-sdn-hardening)
-            - [1.3.1 SDN Baseline (Zones, VNets, Isolation)](#131-sdn-baseline-zones-vnets-isolation)
-            - [1.3.2 SDN Firewall Defaults (VNet‑level)](#132-sdn-firewall-defaults-vnetlevel)
-            - [1.3.3 DHCP/RA Guard on VNets](#133-dhcpra-guard-on-vnets)
-            - [1.3.4 SDN Overlay Transport Hardening (VXLAN)](#134-sdn-overlay-transport-hardening-vxlan)
-            - [1.3.5 EVPN/BGP Controller Hardening](#135-evpnbgp-controller-hardening)
-            - [1.3.6 Bridge & Kernel Settings for SDN](#136-bridge--kernel-settings-for-sdn)
+      - [1.3 SDN Hardening](#13-sdn-hardening)
+         - [1.3.1 SDN Baseline (Zones, VNets, Isolation)](#131-sdn-baseline-zones-vnets-isolation)
+         - [1.3.2 SDN Firewall Defaults (VNet‑level)](#132-sdn-firewall-defaults-vnetlevel)
+         - [1.3.3 DHCP/RA Guard on VNets](#133-dhcpra-guard-on-vnets)
+         - [1.3.4 SDN Overlay Transport Hardening (VXLAN)](#134-sdn-overlay-transport-hardening-vxlan)
+         - [1.3.5 EVPN/BGP Controller Hardening](#135-evpnbgp-controller-hardening)
+         - [1.3.6 Bridge & Kernel Settings for SDN](#136-bridge--kernel-settings-for-sdn)
    - [2 Users, API and GUI](#2-users-api-and-gui)
       - [2.1 Users](#21-users)
          - [2.1.1 Use Personalized Accounts](#211-use-personalized-accounts)
          - [2.1.2 Grant Least Privilege](#212-grant-least-privilege)
          - [2.1.3 Enable 2FA](#213-enable-2fa)
-         - [2.1.4 root emergency access](#214-break-glass-emergency-access)
+         - [2.1.4 Break-glass (Emergency) Access](#214-break-glass-emergency-access)
          - [2.1.5 Privileged Access Model](#215-privileged-access-model-root-sudo-and-shell-access)
       - [2.2 API Tokens](#22-api-tokens)
          - [2.2.1 Use Scoped API Tokens](#221-use-scoped-api-tokens)
          - [2.2.2 Grant Least Privilege to Tokens](#222-grant-least-privilege-to-tokens)
          - [2.2.3 Store Tokens Securely](#223-store-tokens-securely)
          - [2.2.4 Rotate Tokens Regularly](#224-rotate-tokens-regularly)
+         - [2.2.5 Enforce API Token Security Policies](#225-enforce-api-token-security-policies)
       - [2.3 GUI](#23-gui)
          - [2.3.1 Install Trusted Certificates](#231-install-trusted-certificates)
          - [2.3.2 Automate Certificate Renewal](#232-automate-certificate-renewal)
          - [2.3.3 Protect the GUI with Fail2Ban](#233-protect-the-gui-with-fail2ban)
+         - [2.3.4 Disable HTTP Response Compression](#234-disable-http-response-compression)
+         - [2.3.5 Restrict TLS Protocols and Cipher Suites](#235-restrict-tls-protocols-and-cipher-suites)
+         - [2.3.6 Restrict pveproxy Access](#236-restrict-pveproxy-access)
+         - [2.3.7 Secure Reverse Proxy Integration](#237-secure-reverse-proxy-integration)
    - [3 Cluster Protections](#3-cluster-protections)
       - [3.1 Provide Redundant Corosync Links](#31-provide-redundant-corosync-links)
       - [3.2 Secure Inter-Node Communication](#32-secure-inter-node-communication)
       - [3.3 Ceph pool sizing and failure domains](#33-ceph-pool-sizing-and-failure-domains)
       - [3.4 Ceph OSD Encryption](#34-ceph-osd-encryption)
       - [3.5 Ceph Messenger Encryption (In-Flight)](#35-ceph-messenger-encryption-in-flight)
+      - [3.6 Secure Live Migration](#36-secure-live-migration)
+      - [3.7 Enforce CephX Authentication and Least Privilege](#37-enforce-cephx-authentication-and-least-privilege)
+      - [3.8 Protect Cluster Quorum and HA Fencing](#38-protect-cluster-quorum-and-ha-fencing)
    - [4 Backup & Disaster Recovery](#4-backup--disaster-recovery)
       - [4.1 Enforce 3-2-1 Backup Strategy](#41-enforce-3-2-1-backup-strategy)
       - [4.2 Backup Host Configuration](#42-backup-host-configuration)
@@ -119,6 +129,55 @@ By continuing to use this document you acknowledge that you have read, understoo
          - [5.3.1 System Audits](#531-system-audits)
          - [5.3.2 Rootkit Detection](#532-rootkit-detection)
       - [5.4 Documentation](#54-documentation)
+   - [6 Operational Security](#6-operational-security)
+      - [6.1 Vulnerability and Patch Management](#61-vulnerability-and-patch-management)
+         - [6.1.1 Maintain Supported Product Versions](#611-maintain-supported-product-versions)
+         - [6.1.2 Secure APT Repository Configuration](#612-secure-apt-repository-configuration)
+         - [6.1.3 Monitor Security Advisories](#613-monitor-security-advisories)
+         - [6.1.4 Verify CPU Vulnerability Mitigations](#614-verify-cpu-vulnerability-mitigations)
+      - [6.2 Infrastructure Access Protection](#62-infrastructure-access-protection)
+         - [6.2.1 Restrict Management Interface Exposure](#621-restrict-management-interface-exposure)
+         - [6.2.2 Restrict Unnecessary Outgoing Traffic](#622-restrict-unnecessary-outgoing-traffic)
+         - [6.2.3 Secure IPv6 Communication](#623-secure-ipv6-communication)
+         - [6.2.4 Secure Out-of-Band Management](#624-secure-out-of-band-management)
+         - [6.2.5 Secure DNS and Time Synchronization](#625-secure-dns-and-time-synchronization)
+      - [6.3 System Attack Surface](#63-system-attack-surface)
+         - [6.3.1 Minimize Installed Packages and Services](#631-minimize-installed-packages-and-services)
+         - [6.3.2 Restrict Unused Hardware Interfaces](#632-restrict-unused-hardware-interfaces)
+         - [6.3.3 Implement File Integrity Monitoring](#633-implement-file-integrity-monitoring)
+      - [6.4 Administrative and Automation Security](#64-administrative-and-automation-security)
+         - [6.4.1 Secure External Identity Providers](#641-secure-external-identity-providers)
+         - [6.4.2 Secure Automation Infrastructure](#642-secure-automation-infrastructure)
+      - [6.5 Security Operations and Recovery](#65-security-operations-and-recovery)
+         - [6.5.1 Perform Vulnerability Assessments](#651-perform-vulnerability-assessments)
+         - [6.5.2 Maintain an Incident Response Procedure](#652-maintain-an-incident-response-procedure)
+         - [6.5.3 Protect Physical Access and Boot Configuration](#653-protect-physical-access-and-boot-configuration)
+         - [6.5.4 Secure Decommissioning and Media Sanitization](#654-secure-decommissioning-and-media-sanitization)
+   - [7 Guest and Workload Isolation](#7-guest-and-workload-isolation)
+      - [7.1 Network Isolation](#71-network-isolation)
+         - [7.1.1 Restrict Guest Network Identity Spoofing](#711-restrict-guest-network-identity-spoofing)
+         - [7.1.2 Restrict Unauthorized VLAN Access](#712-restrict-unauthorized-vlan-access)
+         - [7.1.3 Enforce Guest Firewall Policies](#713-enforce-guest-firewall-policies)
+      - [7.2 Container Isolation](#72-container-isolation)
+         - [7.2.1 Preserve AppArmor Protection](#721-preserve-apparmor-protection)
+         - [7.2.2 Restrict Privileged Containers and Nesting](#722-restrict-privileged-containers-and-nesting)
+         - [7.2.3 Restrict Container Bind Mounts and Device Access](#723-restrict-container-bind-mounts-and-device-access)
+      - [7.3 Virtual Machine Isolation](#73-virtual-machine-isolation)
+         - [7.3.1 Restrict Hardware Passthrough](#731-restrict-hardware-passthrough)
+         - [7.3.2 Restrict Advanced QEMU Configuration](#732-restrict-advanced-qemu-configuration)
+         - [7.3.3 Enable Guest Secure Boot and Virtual TPM](#733-enable-guest-secure-boot-and-virtual-tpm)
+         - [7.3.4 Secure Cloud-Init and Guest Provisioning](#734-secure-cloud-init-and-guest-provisioning)
+         - [7.3.5 Restrict Guest Agent Functionality](#735-restrict-guest-agent-functionality)
+      - [7.4 Host-Execution-Sensitive Functionality](#74-host-execution-sensitive-functionality)
+         - [7.4.1 Restrict Hookscripts and Snippet Management](#741-restrict-hookscripts-and-snippet-management)
+         - [7.4.2 Restrict Third-Party Storage Plugins](#742-restrict-third-party-storage-plugins)
+         - [7.4.3 Use Trusted Installation Images and Templates](#743-use-trusted-installation-images-and-templates)
+      - [7.5 Resource and Storage Isolation](#75-resource-and-storage-isolation)
+         - [7.5.1 Restrict Guest Resource Consumption](#751-restrict-guest-resource-consumption)
+         - [7.5.2 Assess Cross-Workload Side-Channel Risks](#752-assess-cross-workload-side-channel-risks)
+         - [7.5.3 Secure External Storage Access](#753-secure-external-storage-access)
+      - [7.6 Centralized Infrastructure Management](#76-centralized-infrastructure-management)
+         - [7.6.1 Secure Datacenter Manager Integration](#761-secure-datacenter-manager-integration)
 4. [Exception Handling](#exception-handling)
 5. [Appendices](#appendices)
    - [A. CIS Benchmark](#a-cis-benchmark)
@@ -158,7 +217,11 @@ integrate it into a comprehensive cybersecurity program. Always approach changes
 
 ### Target Technology Details
 
-This guidance was developed and validated on **Proxmox VE 9** running on **Debian 13 “trixie”** (x86-64).
+This guidance targets **Proxmox VE 9** running on **Debian 13 “trixie”** (x86-64), including standalone and
+clustered installations.
+
+Individual control applicability depends on the installed product
+version, hardware, storage backend, and network architecture.
 
 #### Assumptions
 
@@ -167,7 +230,30 @@ This guidance was developed and validated on **Proxmox VE 9** running on **Debia
 
 #### Installation Note
 
-To satisfy several CIS Debian Benchmark controls (for example, partition layout), install **Debian 13 first** and then add the Proxmox VE repository **instead of** using the Proxmox ISO installer.
+Proxmox can be installed using the official installation ISO or on top
+of a supported Debian installation.
+
+The official Proxmox installation ISO is recommended for standard
+deployments.
+
+Installing Proxmox on Debian may be appropriate when additional
+partitioning, storage encryption, or organizational requirements cannot
+be achieved using the standard installer.
+
+When installing on Debian:
+
+- Use the Debian release supported by the corresponding Proxmox version.
+- Follow the official Proxmox installation documentation.
+- Ensure all required Proxmox packages and dependencies remain installed.
+- Adapt CIS controls to the intended Proxmox architecture.
+- Do not apply generic operating system hardening profiles without
+  reviewing their impact on Proxmox services.
+
+Partitioning and encryption requirements must be evaluated separately
+for LVM, ZFS, and other supported storage technologies.
+
+A successful Debian installation or CIS compliance scan does not
+demonstrate that Proxmox functionality has been preserved.
 
 #### Pre-deployment Checklist
 
@@ -204,24 +290,65 @@ To satisfy several CIS Debian Benchmark controls (for example, partition layout)
 
 ### System Inventory Template
 
-Maintain a current inventory of all PVE nodes.
+| Component | Configuration |
+| --- | --- |
+| Hostname | |
+| Product and version | |
+| Debian release | |
+| Installed Proxmox package versions | |
+| Running kernel version | |
+| CPU model and microcode revision | |
+| BIOS/UEFI version | |
+| BMC firmware version | |
+| Bootloader | |
+| Secure Boot status | |
+| Kernel lockdown status | |
+| Storage backend | |
+| Storage encryption | |
+| Filesystem and mount options | |
+| Firewall implementation | |
+| Management network | |
+| Backup network | |
+| Administrative authentication realms | |
+| Configured API tokens | |
+| Backup destination | |
+| Recovery key location | |
+| Centralized logging destination | |
+| Monitoring system | |
+| Last security update | |
+| Last successful recovery test | |
+| Applied CIS benchmark version | |
+| Hardening level | |
+| Approved security exceptions | |
 
-Update the table after **every** hardware or configuration change.
+For Proxmox VE, additionally document:
 
-| Hostname | IP Address | Role / Cluster | OS Version | CIS Level | Hardened On | Location | Notes           |
-| -------- | ---------- | -------------- | ---------- | --------- | ----------- | -------- | --------------- |
-| pve01    | 10.0.10.10 | Standalone     | Debian 13  | Level 2   | **No**      | DC1-R2   | No subscription |
-| pvec1n01 | 10.0.10.11 | Cluster-1      | Debian 13  | Level 1   | Dec 2025    | DC1-R1   | Ceph-enabled    |
-| pvec1n02 | 10.0.10.12 | Cluster-1      | Debian 13  | Level 1   | Dec 2025    | DC1-R1   | Ceph-enabled    |
-| pvec1n03 | 10.0.10.13 | Cluster-1      | Debian 13  | Level 1   | Dec 2025    | DC1-R1   | Ceph-enabled    |
+- Cluster membership and quorum configuration.
+- Corosync links.
+- Migration network.
+- Ceph version and storage configuration.
+- SDN zones and VNets.
+- Guest isolation requirements.
+
+For Proxmox Backup Server, additionally document:
+
+- Datastores and namespaces.
+- Backup group ownership.
+- Retention policies.
+- Verification and garbage collection schedules.
+- Remote synchronization configuration.
+- Offline and offsite backup locations.
+
+Do not store passwords, API token secrets, private keys, or recovery
+passphrases directly in the inventory.
 
 ### Hardening Level Selection
 
-| Level            | Summary                                                                      | When to Use                                             |
-| ---------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
-| **1 - Baseline** | Minimal operational impact; mandatory for **all** PVE nodes.                 | Always                                                  |
-| **2 - Enhanced** | Additional defense-in-depth controls. Evaluate each control for feasibility. | Regulated or high-security workloads                    |
-| **3 - Advanced** | Maximum hardening; may introduce downtime or complexity.                     | Only when data sensitivity or threat model justifies it |
+| Level | Summary | When to Use |
+| --- | --- | --- |
+| **1 - Baseline** | Essential security controls with generally limited operational impact. | All applicable installations |
+| **2 - Enhanced** | Additional defense-in-depth controls requiring an applicability and impact assessment. | Environments with increased security requirements |
+| **3 - Advanced** | Specialized security controls that may introduce significant complexity, performance impact, or operational restrictions. | Where justified by the threat model |
 
 ### Design principles
 
@@ -249,12 +376,29 @@ Apply these controls during or immediately after installation. Retrofitting them
 **Level 1**
 
 **Description**\
-Establishes a secure **minimum** configuration for Debian 13 that balances security with stability. Controls include partitioning,
-secure permissions, basic hardening of SSH, and kernel parameter tuning.
+Establishes a **minimum** operating system security baseline based on the
+CIS Debian 13 Level 1 Server profile while preserving the functionality
+of the installed Proxmox platform.
 
 **Measures**
 
-- Apply **all** remediations in the *CIS Debian 13 Benchmark Level 1 - Server* profile.
+- Review each applicable control in the *CIS Debian 13 Level 1 Server*
+  profile.
+- Evaluate each remediation against the installed Proxmox components,
+  storage technologies, and network architecture.
+- Apply controls that have been determined to be compatible.
+- Document modified, excluded, and not applicable controls.
+- Review the applicable Proxmox-specific deviations below.
+- Test automated remediation roles in a representative lab environment
+  before production deployment.
+
+> [!CAUTION]
+> Do not apply the complete CIS remediation profile without reviewing
+> Proxmox-specific compatibility requirements.
+>
+> Generic hardening roles may remove required packages, disable required
+> kernel modules, modify firewall behavior, or restrict SSH operations
+> required by Proxmox.
 
 > [!CAUTION]
 > **CIS deviation:** Skip *CIS Debian 13 Benchmark* control § 5.1.21 (**Disable SSH root login**) on PVE clusters and apply the mitigations below instead.
@@ -267,12 +411,34 @@ secure permissions, basic hardening of SSH, and kernel parameter tuning.
 >    - Or keep `PermitRootLogin yes` **and** set `PasswordAuthentication no`.
 >    - Ensure `PubkeyAuthentication yes`.
 > - **Option B (recommended):** restrict root SSH to management subnets using a Match block:
-> ```
+>
+> ```ini
 > PermitRootLogin no
 > Match Address <<10.0.10.0/24,10.0.20.0/24>>
 >   PermitRootLogin yes
 > Match all
 > ```
+>
+
+> [!CAUTION]
+> **CIS deviation:** Do not remove the `rsync` package when applying *CIS Debian 13 Benchmark* § 2.1.13 (**Ensure rsync services are not in use**).
+> Proxmox VE requires the `rsync` package for internal operations. Removing it may also remove essential Proxmox VE packages, including `pve-manager` and `proxmox-ve`.
+> Retain the package and disable the standalone rsync daemon if it is not required.
+> Before applying the remediation, review the installed package dependencies:
+>
+> ```bash
+> apt-cache rdepends --installed rsync
+> apt-get -s remove rsync
+> ```
+>
+> To disable the standalone rsync daemon, if present and not required:
+>
+> ```bash
+> systemctl disable --now rsync.service
+> systemctl mask rsync.service
+> ```
+>
+> This does not prevent Proxmox VE or administrators from using the `rsync` executable directly.
 
 > [!CAUTION]
 > **Do not** disable `fuse` filesystem when applying CIS Debian 13 Benchmark § 1.1.1.11 *Ensure unused filesystems kernel modules are not available*
@@ -288,6 +454,8 @@ secure permissions, basic hardening of SSH, and kernel parameter tuning.
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -296,13 +464,26 @@ secure permissions, basic hardening of SSH, and kernel parameter tuning.
 **Level 2**
 
 **Description**\
-Adds defense-in-depth measures, such as stricter file-permission policies and advanced kernel hardening, suitable for regulated or high-risk environments.
-May impact certain workloads or third-party software.
+Introduces additional operating system security measures for environments
+with increased security or regulatory requirements.
+
+> [!NOTE]
+> Level 2 controls may introduce compatibility restrictions, performance
+> overhead, or operational limitations.
 
 **Measures**
 
-- Apply **all** remediations in the *CIS Debian 13 Benchmark Level 2 - Server* profile after completing Level 1.
-- Validate services such as Ceph, ZFS, and PBS in a **lab** before rolling out to production.
+- Complete the applicable Level 1 controls first.
+- Review each additional *CIS Debian 13 Level 2 Server* control.
+- Validate compatibility with all required Proxmox functionality.
+- Apply only controls appropriate to the deployment architecture.
+- Document all deviations and accepted operational risks.
+- Validate storage, networking, authentication, backup, and recovery
+  functionality after remediation.
+
+> [!CAUTION]
+> Do not apply Level 2 remediation automatically without reviewing
+> kernel, filesystem, SSH, networking, and audit restrictions.
 
 > [!CAUTION]
 > **CIS deviation:** Skip *CIS Debian 13 Benchmark* § 5.1.8 (**DisableForwarding**) on PVE clusters and apply the mitigation below instead.
@@ -310,7 +491,8 @@ May impact certain workloads or third-party software.
 > Do **not** enable `DisableForwarding yes` globally.
 >
 > **Safer alternative:** allow TCP forwarding **only** for cluster‑internal root sessions
-> ```
+>
+> ```ini
 > DisableForwarding yes
 > Match User root Address <<10.0.10.0/24,10.0.20.0/24>>
 >   DisableForwarding no
@@ -319,11 +501,14 @@ May impact certain workloads or third-party software.
 >   AllowAgentForwarding no
 >   PermitTunnel no
 > ```
+>
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -332,49 +517,101 @@ May impact certain workloads or third-party software.
 **Level 1**
 
 **Description**\
-Ensures critical Debian security patches are applied between maintenance windows to reduce the exposure window for known CVEs.
+Reduces exposure to known vulnerabilities by ensuring that applicable
+Debian security updates and Proxmox security updates are identified
+and installed within an appropriate maintenance schedule.
 
 **Measures**
 
+- Monitor Debian and Proxmox security advisories.
+- Define remediation deadlines according to vulnerability severity
+  and system exposure.
+- Review available package updates and dependencies.
+- Perform Proxmox package updates during controlled maintenance windows.
+- Monitor installed kernel updates and pending reboot requirements.
+
+Automatic Debian security updates may be configured after
+compatibility testing.
+
+Install the required packages:
+
 ```bash
-apt update && apt install unattended-upgrades apt-listchanges -y
+apt update
+apt install unattended-upgrades apt-listchanges
 ```
 
-Make sure the following lines are configured:
+Configure `/etc/apt/apt.conf.d/20auto-upgrades`:
 
-- `/etc/apt/apt.conf.d/20auto-upgrades`
+```ini
+APT::Periodic::AutocleanInterval "7";
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+```
 
-   ```ini
-   APT::Periodic::AutocleanInterval "7";
-   APT::Periodic::Update-Package-Lists "1";
-   APT::Periodic::Unattended-Upgrade "1";
-   ```
+Create `/etc/apt/apt.conf.d/52proxmox-hardening`:
 
-- `/etc/apt/apt.conf.d/50unattended-upgrades`
+```ini
+#clear Unattended-Upgrade::Allowed-Origins;
+#clear Unattended-Upgrade::Origins-Pattern;
 
-   ```ini
-   Unattended-Upgrade::Origins-Pattern {
-     "origin=Debian,codename=${distro_codename},label=Debian";
-     "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
-     "origin=Debian,codename=${distro_codename},label=Debian-Security";
-   };
-   Unattended-Upgrade::Remove-Unused-Dependencies "true";
-   Unattended-Upgrade::Automatic-Reboot "false";
-   ```
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+    "origin=Debian,codename=${distro_codename},label=Debian-Security";
+};
 
-- Enable service `systemctl enable unattended-upgrades`
-- Monitor `/var/log/unattended-upgrades/unattended-upgrades.log` for failures.
-- Optionally set mail notification in `/etc/apt/apt.conf.d/50unattended-upgrades`.
+Unattended-Upgrade::Remove-Unused-Dependencies "false";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "false";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "false";
+Unattended-Upgrade::Automatic-Reboot "false";
+```
+
+Review the effective configuration:
+
+```bash
+apt-config dump
+unattended-upgrade --dry-run --debug
+```
+
+Verify the APT timers:
+
+```bash
+systemctl list-timers apt-daily.timer apt-daily-upgrade.timer
+```
+
+- Monitor `/var/log/unattended-upgrades/` for failures.
+- Configure appropriate failure notifications.
+- Review unused packages and old kernels manually.
+- Retain a known-good fallback kernel.
+
+> [!IMPORTANT]
+> This configuration only permits updates from the specified Debian
+> security repositories.
+>
+> It does not automatically install security updates published
+> through Proxmox repositories.
+>
+> Maintain a separate Proxmox update process and review
+> [6.1.3 Monitor Security Advisories](#613-monitor-security-advisories).
+
+> [!CAUTION]
+> Automatic package updates may restart system services.
+> Evaluate their operational impact before enabling unattended
+> installation on production systems.
 
 > [!TIP]
-> For Ansible automation, check out the *HomeSecExplorer* role for autoupdate.
-> See [Appendix B](#b-example-ansible-snippets) for examples.
-> [autoupdate Role](https://github.com/HomeSecExplorer/ansible-role-autoupdate)
+> For Ansible automation, check out the *HomeSecExplorer* role for
+> autoupdate:
+> [autoupdate Role](https://github.com/HomeSecExplorer/ansible-role-autoupdate).
+>
+> Verify that the role configuration matches the update policy
+> defined in this control.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -403,6 +640,16 @@ These settings remove legacy ciphers, MACs, and key-exchange algorithms that bas
 > # --- Everything else ---
 > ```
 
+> [!CAUTION]
+> Review the recommended SSH algorithms against the installed OpenSSH
+> version and required Proxmox functionality before applying changes.
+>
+> Do not regenerate or remove Proxmox-managed SSH keys.
+>
+> Validate SSH configuration changes before reloading the service.
+> On clustered PVE installations, additionally verify migration,
+> replication, and inter-node SSH communication.
+
 > [!TIP]
 > For Ansible automation, check out the *HomeSecExplorer* role for ssh-audit.
 > See [Appendix B](#b-example-ansible-snippets) for examples.
@@ -412,34 +659,64 @@ These settings remove legacy ciphers, MACs, and key-exchange algorithms that bas
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
-##### 1.1.5 Enable Full-Disk Encryption
+##### 1.1.5 Encrypt Storage at Rest
 
 **Level 3**
 
 **Description**\
-Protects data at rest, guarding against physical theft or drive RMA.
-LUKS2 is used for block-device encryption; keys are required at boot.
+Protects sensitive data against unauthorized access to physical
+storage devices, including lost, stolen, or decommissioned disks.
 
 **Measures**
 
-1. Install Debian 13 with LUKS-encrypted LVM **before** adding the Proxmox repository.
-2. Store recovery keys in an offline password manager or HSM.
-3. **If you deploy ZFS:** consider **ZFS native encryption** at the dataset/zvol level instead of whole-disk LUKS, to allow per-dataset keys and more flexible unlock workflows.
- Choose based on your operational model and recovery plan.
+- Select an encryption implementation appropriate to the
+  configured storage architecture.
+- For encrypted LVM installations, configure LUKS2 during
+  Debian installation before installing Proxmox.
+- For ZFS, evaluate native dataset and zvol encryption.
+- Document which filesystems, partitions, datasets, and storage
+  devices are encrypted.
+- Account for unencrypted boot partitions and EFI System Partitions.
+- Store recovery keys independently of the protected system.
+- Document the unlock procedure following an unexpected reboot.
+- Evaluate the impact on unattended boot, high availability,
+  and disaster recovery.
+- Benchmark encryption performance using representative workloads.
+
+> [!NOTE]
+> Storage encryption primarily protects data at rest.
+>
+> It does not prevent an attacker with sufficient access to a
+> running, unlocked system from accessing decrypted data.
+>
+> ZFS native encryption does not necessarily encrypt every
+> dataset or all pool metadata.
+
+Verification:
+
+- Verify that sensitive storage is encrypted as intended.
+- Verify that recovery keys are independently available.
+- Test normal boot and recovery after an unexpected shutdown.
+- Test recovery using the documented encryption credentials.
+
+> [!WARNING]
+> Encryption configurations must be validated for the specific
+> storage architecture and recovery requirements.
 
 > [!WARNING]
 > Controls have **not** yet been validated. Test thoroughly.
-
-> [!NOTE]
-> Performance impact is typically <  5  % on modern CPUs with AES-NI.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -448,71 +725,124 @@ LUKS2 is used for block-device encryption; keys are required at boot.
 **Level 1**
 
 **Description**\
-Isolates Proxmox VE local directory storage (`/var/lib/vz`) from the root filesystem to prevent space exhaustion from guest images, ISOs, and templates.
-Enables safe mount options (`defaults,discard,nodev,nosuid`) without breaking tooling. **Do not** use `noexec` here, guest hooks and maintenance tools may need to run from this path.
+Separates local directory-based guest storage from the host
+operating system to reduce the risk of guest images, ISO files,
+templates, or backup files exhausting the root filesystem.
+
+Applicability:
+Applies where `/var/lib/vz` is used for significant local storage.
+Other storage architectures may already provide appropriate
+capacity isolation.
 
 **Measures**
 
-- **New install (LVM + XFS example)**
+- Use a dedicated filesystem, dataset, or logical volume
+  where appropriate.
+- Apply filesystem permissions and mount options compatible
+  with the intended storage content.
+- Monitor filesystem capacity and inode utilization.
 
-  ```bash
-  lvcreate -L <<SIZE>> -n vz <<VG>>
-  mkfs.xfs /dev/<<VG>>/vz
-  mkdir -p /var/lib/vz
-  ```
+Example for a new installation using LVM and XFS:
 
-  Add to `/etc/fstab`:
+```bash
+lvcreate -L <<SIZE>> -n vz <<VG>>
+mkfs.xfs /dev/<<VG>>/vz
+mkdir -p /var/lib/vz
+```
 
-  ```fstab
-  /dev/<<VG>>/vz  /var/lib/vz  xfs  defaults,discard,nodev,nosuid  0 2
-  ```
+Add to `/etc/fstab`:
 
-  Then mount and verify:
+```fstab
+/dev/<<VG>>/vz  /var/lib/vz  xfs  defaults,nodev,nosuid  0 2
+```
 
-  ```bash
-  systemctl daemon-reload
-  mount -a
-  mount | grep \/var\/lib\/vz
-  ```
+Apply and verify:
+
+```bash
+systemctl daemon-reload
+mount /var/lib/vz
+findmnt --mountpoint /var/lib/vz
+```
+
+Where supported, enable periodic TRIM:
+
+```bash
+systemctl enable --now fstrim.timer
+```
+
+> [!NOTE]
+> Continuous discard is not required for security.
+> Select an appropriate discard or TRIM policy according to
+> the underlying storage architecture.
+>
+> Do not apply `noexec` where host-executable hookscripts or
+> other required content must be executed from this filesystem.
+
+> [!CAUTION]
+> The filesystem creation example is intended for new,
+> unallocated storage.
+>
+> Do not format existing storage devices or mount a new filesystem
+> over a populated `/var/lib/vz` directory without a documented
+> migration procedure and independently verified backups.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
-##### 1.1.7 Enable Debian “non-free-firmware” repositories
+##### 1.1.7 Enable Debian “non-free-firmware” Repositories
 
 **Level 1**
 
 **Description**\
-Enable Debian non-free-firmware alongside main and contrib to ensure required firmware and microcode are available.
+Provides access to firmware and CPU microcode packages required
+by the installed system hardware.
 
 **Measures**
 
-- Example `/etc/apt/sources.list`:
+- Review the existing Debian repository configuration.
+- Ensure all Debian repositories match the installed release.
+- Add `non-free-firmware` to the required repository components.
 
-  ```ini
-  deb http://deb.debian.org/debian trixie main contrib non-free-firmware
-  deb http://deb.debian.org/debian trixie-updates main contrib non-free-firmware
-  deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
-  ```
+For traditional `/etc/apt/sources.list` configurations:
 
-- Example deb822 format `/etc/apt/sources.list.d/debian.sources`:
+```ini
+deb https://deb.debian.org/debian trixie main contrib non-free-firmware
+deb https://deb.debian.org/debian trixie-updates main contrib non-free-firmware
+deb https://security.debian.org/debian-security trixie-security main contrib non-free-firmware
+```
 
-   ```ini
-   *
-   Components: main non-free-firmware contrib
-   *
-   ```
+For deb822 repository configurations, modify the `Components`
+field in the appropriate `.sources` files:
 
-- `apt update` then install required microcode and firmware packages as needed.
+```ini
+Components: main contrib non-free-firmware
+```
+
+Preserve existing repository definitions and signing-key settings.
+
+Do not create duplicate repository entries.
+
+Refresh the package metadata and verify package availability:
+
+```bash
+apt update
+apt-cache policy intel-microcode amd64-microcode
+```
+
+Install only the firmware packages required by the system hardware.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -530,10 +860,30 @@ Ensures the latest vendor microcode mitigations and stability fixes are applied 
    - AMD: `apt install amd64-microcode`
    - Reboot to apply (microcode is loaded at boot).
 
+Verification:
+
+```bash
+grep -m1 microcode /proc/cpuinfo
+journalctl -k -b | grep -i microcode
+grep . /sys/devices/system/cpu/vulnerabilities/*
+```
+
+Verify that the expected microcode revision is active and review
+the reported CPU vulnerability mitigation status.
+
+> [!NOTE]
+> Installing a microcode package does not demonstrate that
+> the expected microcode revision has been loaded.
+>
+> See [6.1.4 Verify CPU Vulnerability Mitigations](#614-verify-cpu-vulnerability-mitigations)
+> for additional verification requirements.
+
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -550,12 +900,33 @@ Ensures the latest vendor microcode mitigations and stability fixes are applied 
 **Level 3**
 
 **Description**\
-Prevents malicious or unsigned kernel modules from loading by validating the boot chain against keys stored in UEFI NVRAM.
+Protects the boot chain by verifying signatures of supported
+boot components before execution.
+
+On supported Proxmox installations, Secure Boot also enables
+additional kernel integrity protections.
 
 **Measures**
 
-1. Follow the [PVE wiki guide](https://pve.proxmox.com/wiki/Secure_Boot_Setup)
-2. Stage kernel updates on a non-critical node first.
+- Verify that the system uses a supported UEFI boot configuration.
+- Follow the official Proxmox Secure Boot documentation.
+- Verify compatibility with required storage drivers and kernel modules.
+- Stage kernel and bootloader updates on a non-critical system.
+- Maintain independent console access and recovery media.
+
+Verification:
+
+```bash
+mokutil --sb-state
+proxmox-boot-tool status
+```
+
+Verify that the system boots successfully and that all required
+storage, network, and virtualization functionality remains available.
+
+> [!WARNING]
+> Secure Boot changes must be tested against the actual bootloader,
+> firmware configuration, and required kernel modules.
 
 > [!WARNING]
 > Controls have **not** yet been validated. Test thoroughly.
@@ -564,6 +935,8 @@ Prevents malicious or unsigned kernel modules from loading by validating the boo
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -572,34 +945,79 @@ Prevents malicious or unsigned kernel modules from loading by validating the boo
 **Level 3**
 
 **Description**\
-When Secure Boot is enabled, the parameter `lockdown=integrity` blocks unsigned kernel modules, restricts access
-to `/dev/mem`, and kernel-space tampering, even by a compromised root account.
+Restricts kernel interfaces that could otherwise be used to
+modify the running kernel or bypass kernel integrity protections.
 
 **Measures**
 
-1. Confirm Secure Boot:
+Review the existing Secure Boot and kernel lockdown status:
 
-   ```bash
-   mokutil --sb-state   # should report 'SecureBoot enabled'
-   ```
+```bash
+mokutil --sb-state
+cat /sys/kernel/security/lockdown
+cat /proc/cmdline
+```
 
-2. Add GRUB parameter:
+Secure Boot may already activate kernel lockdown.
 
-   ```ini
-   GRUB_CMDLINE_LINUX_DEFAULT="quiet lockdown=integrity"
-   ```
+If the required lockdown mode is already active, no additional
+kernel parameter is necessary.
 
-   ```bash
-   update-grub
-   reboot
-   ```
+Where explicitly required, append `lockdown=integrity` to the
+existing kernel command line without removing other parameters.
 
-3. Verify after reboot:
+For GRUB:
 
-   ```bash
-   cat /sys/kernel/security/lockdown
-   # Expected: [integrity] confidentiality none
-   ```
+- Modify the appropriate setting in `/etc/default/grub`.
+- Apply the configuration:
+
+```bash
+update-grub
+```
+
+For systemd-boot managed through proxmox-boot-tool:
+
+- Modify `/etc/kernel/cmdline`.
+- Apply the configuration:
+
+```bash
+proxmox-boot-tool refresh
+```
+
+Reboot during a maintenance window.
+
+Verification:
+
+```bash
+cat /sys/kernel/security/lockdown
+```
+
+The integrity mode should be indicated by:
+
+```text
+none [integrity] confidentiality
+```
+
+Validate storage access, device drivers, required kernel modules,
+and product functionality.
+
+> [!CAUTION]
+> Kernel lockdown may interfere with unsigned kernel modules,
+> debugging tools, and hardware-specific functionality.
+>
+> Maintain independent console access and a known-good boot option.
+
+Rollback:
+
+Restore the original kernel command-line configuration and apply
+the corresponding bootloader update procedure.
+
+Kernel lockdown activated by Secure Boot may remain active even
+after removing the additional kernel parameter.
+
+> [!WARNING]
+> This control requires validation on the specific bootloader,
+> firmware, kernel, and hardware configuration.
 
 > [!WARNING]
 > Controls have **not** yet been validated. Test thoroughly.
@@ -608,6 +1026,8 @@ to `/dev/mem`, and kernel-space tampering, even by a compromised root account.
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -616,46 +1036,105 @@ to `/dev/mem`, and kernel-space tampering, even by a compromised root account.
 **Level 1**
 
 **Description**\
-Separates IPMI, management, cluster, storage, and tenant traffic.
-This limits lateral movement opportunities for an attacker and reduces broadcast traffic.
+Separates administrative, cluster, storage, backup, migration,
+and guest traffic into dedicated security zones.
+
+This reduces lateral movement opportunities and shared
+network failure risks.
 
 **Measures**
 
-- Place the host's IPMI interface in a dedicated **OoB-management VLAN** that is **not** routed to the Internet.
-- Place the PVE management interface in a dedicated **management VLAN** that is **not** routed to the Internet.
-- Use additional VLANs or NICs for:
-   - **Cluster traffic** (Corosync / Ceph) - non-routable - at least **two** interfaces
-   - **Storage traffic** (iSCSI / NFS / Ceph) - non-routable
-   - **Guest networks** (VM / CT)
-- Enforce inter-VLAN firewall rules at the router and/or PVE-Firewall layer.
-- Do **not** assign a host IP address to guest/tenant bridges.
-- Set appropriate MTU sizes.
+Establish separate networks where applicable:
+
+| Network | Purpose |
+| --- | --- |
+| OoB Management | IPMI, BMC, iDRAC, and iLO |
+| Management | Proxmox GUI, API, and administrative SSH |
+| Corosync | Cluster communication |
+| Storage | Ceph, NFS, iSCSI, and other storage protocols |
+| Migration | VM and CT migration |
+| Backup | Communication with backup infrastructure |
+| Frontend | Guest services exposed to external clients |
+| Backend | Internal guest and application communication |
+
+- Use dedicated physical interfaces or VLANs where appropriate.
+- Restrict management networks to authorized administrative sources.
+- Separate Corosync traffic from high-volume storage traffic
+  where possible.
+- Use independent physical network paths for redundant
+  Corosync links.
+- Enforce inter-network communication restrictions through
+  firewalls and ACLs.
+- Avoid assigning management IP addresses to guest-only bridges.
+- Preserve host IP addresses required by routed SDN networks,
+  gateways, or other explicitly configured functionality.
+- Configure appropriate MTU sizes.
+- Apply equivalent security restrictions to IPv4 and IPv6.
+
+> [!NOTE]
+> VLAN separation alone does not provide complete network isolation.
+>
+> Communication between security zones must be controlled through
+> appropriate routing and firewall policies.
+
+Verification:
+
+- Verify that unauthorized guest networks cannot access
+  management interfaces.
+- Verify that cluster and storage services are accessible
+  only from authorized sources.
+- Verify required communication following an individual
+  network or uplink failure.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
-##### 1.2.3 Maintain a Valid Proxmox Subscription
+##### 1.2.3 Maintain an Appropriate Update Repository
 
 **Level 1**
 
 **Description**\
-Guarantees access to the **Enterprise update repository**, long-term maintenance fixes, and official vendor support.
-This is an **operational** control for maintainability and compliance evidence in regulated environments. It is **not** a security hardening control on its own.
+Ensures access to authenticated and supported package repositories
+required for ongoing platform maintenance and security updates.
 
 **Measures**
 
-1. Purchase a PVE subscription that matches the node tier (*Community, Basic, Standard,* or *Premium*).
-2. Upload the key: `<<Node>> --> Subscription --> Upload Subscription Key`
-3. Enable the enterprise repository and disable no-subscription.
+- Configure the official Proxmox repositories appropriate to
+  the installed product and release.
+- Prefer the enterprise repository for production environments
+  where additional package validation and vendor support
+  are required.
+- Maintain an appropriate Proxmox subscription where required
+  by organizational or contractual requirements.
+- For installations without a subscription, configure the
+  official no-subscription repository.
+- Do not use test repositories on production systems unless
+  explicitly approved.
+- Verify repository availability and package signature validation.
+
+> [!NOTE]
+> A Proxmox subscription provides access to the enterprise
+> repository and support benefits according to the subscription tier.
+>
+> A subscription is not a security hardening control on its own.
+> Systems using the no-subscription repository must also receive
+> applicable security updates.
+
+See [6.1.2 Secure APT Repository Configuration](#612-secure-apt-repository-configuration)
+for additional requirements.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -664,20 +1143,90 @@ This is an **operational** control for maintainability and compliance evidence i
 **Level 1**
 
 **Description**\
-The PVE firewall is a cluster-aware abstraction over `iptables`/`nftables`. Enabling it **replaces** the raw host-based firewall controls described in *CIS Debian 13 Benchmark § 4*.
-Maintain rules centrally in the GUI or API and inherit them down the object tree (Datacenter --> Cluster --> Node --> VM/CT).
+Restricts unauthorized access to Proxmox VE hosts, management
+services, and virtual workloads using the integrated Proxmox
+VE firewall.
 
 **Measures**
 
-1. `Datacenter --> Firewall`
-   - **Add** rules to permit 8006/TCP (GUI), 22/TCP (SSH) and any other needed ports from **trusted** subnets only.
-2. `Datacenter --> Firewall --> Options` **Firewall = Yes**.
-   - Default policies: **INPUT**: DROP, **OUTPUT**: ACCEPT.
+1. Review the existing network and firewall configuration.
+2. Identify authorized administrative networks and cluster peers.
+3. Create required allow rules before enabling restrictive policies.
+4. Enable the firewall at `Datacenter --> Firewall --> Options`.
+5. Enable applicable node-level firewall settings.
+6. Enable guest and network-interface firewall settings where
+   guest-level enforcement is required.
+7. Prefer a default-deny incoming policy.
+8. Restrict outgoing traffic according to operational requirements.
+
+Review the following service ports:
+
+| Service | Protocol | Port |
+| --- | --- | --- |
+| PVE GUI/API | TCP | 8006 |
+| SSH | TCP | 22 |
+| Corosync | UDP | 5405-5412 |
+| Live migration | TCP | 60000-60050 |
+| SPICE proxy | TCP | 3128 |
+| VNC console, where required | TCP | 5900-5999 |
+| PBS | TCP | 8007 |
+| Ceph Messenger v2 monitors | TCP | 3300 |
+| Ceph Messenger v1 monitors | TCP | 6789 |
+| Ceph daemons | TCP | 6800-7568 by default |
+| VXLAN | UDP | 4789 by default |
+| BGP | TCP | 179 |
+
+Additional communication may be required for DNS, NTP, LDAP,
+ACME, storage protocols, monitoring, and other configured services.
+
+Restrict each service to the required source and destination networks.
+
+> [!IMPORTANT]
+> This table is a service inventory, not a universal allowlist.
+>
+> Permit only the communication required by the actual architecture.
+> Review built-in Proxmox firewall allowances and automatically
+> generated rules.
+
+> [!CAUTION]
+> Maintain independent console access before applying
+> restrictive firewall policies.
+>
+> Do not deploy default-deny policies before allowing
+> required administrative and cluster communication.
+
+Verification:
+
+For the legacy firewall implementation:
+
+```bash
+pve-firewall status
+iptables-save
+ip6tables-save
+```
+
+For the nftables firewall implementation:
+
+```bash
+systemctl status proxmox-firewall
+nft list ruleset
+```
+
+Verify:
+
+- Authorized and unauthorized GUI and SSH access.
+- IPv4 and IPv6 communication.
+- Cluster communication and quorum.
+- Guest network access.
+- Migration and replication.
+- Backup and storage connectivity.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -686,31 +1235,60 @@ Maintain rules centrally in the GUI or API and inherit them down the object tree
 **Level 2**
 
 **Description**\
-The PVE firewall is a cluster-aware abstraction over `iptables`/`nftables`. When enabled it **replaces** the host-based firewall controls in *CIS Debian 13 Benchmark § 4*.
-Rules can be maintained centrally (GUI or API) and inherited down the object tree (Datacenter --> Cluster --> Node --> VM/CT).
-Setting the default **FORWARD** policy to **DROP** blocks all inter-guest or routed traffic unless you explicitly allow it, hardening the cluster against lateral movement.
+Restricts forwarded network traffic where the Proxmox VE host
+or SDN architecture performs forwarding between network interfaces.
+
+**Applicability**\
+Requires a supported firewall implementation providing the
+intended forwarding functionality.
 
 **Measures**
 
-1. Complete **1.2.4 Enable the PVE Firewall**.
-2. Navigate to **Datacenter --> Firewall --> Options** and set:
-   - **FORWARD** = **DROP**
-3. For every Node:
-   - **Node --> Firewall --> Options --> nftables = Yes**
-4. For every VM/CT:
-   1. Enable the firewall on the NIC: `VM/CT --> Hardware --> <<Network Device>> --> Firewall = Yes`.
-   2. Enable the firewall at guest scope: `VM/CT --> Firewall --> Options --> Firewall = Yes`.
-   3. Add the allow-rules (security groups or IP sets) that reflect the VM/CT’s legitimate communication paths.
+1. Complete [1.2.4 Enable the PVE Firewall](#124-enable-the-pve-firewall).
+2. Identify the installed Proxmox VE version and firewall backend.
+3. Identify required host-level and VNet-level communication paths.
+4. Configure required forwarding allow rules.
+5. Where appropriate, enable the nftables backend under
+   `Node --> Firewall --> Options --> nftables`.
+6. Restart affected guests during a maintenance window when
+   changing the firewall implementation.
+7. Apply a default-deny forwarding policy where required
+   and supported by the installed version.
+8. Configure guest-level and VNet-level firewall policies
+   independently where required.
 
 > [!CAUTION]
-> This step requires the **nftables** backend. The nftables firewall is currently in tech preview.
-> **Validate on a lab node first.**
-> Forward rules are ignored when the legacy iptables backend is active.
+> Older Proxmox VE releases may classify the nftables firewall
+> as a technology preview.
+>
+> Verify the support status of the installed release before
+> deploying it in production.
+>
+> FORWARD rules are not enforced by the legacy PVE firewall.
+
+> [!IMPORTANT]
+> Switching between firewall implementations requires
+> restarting affected running virtual machines and containers.
+>
+> Host forwarding policies do not replace guest-level or
+> VNet-level isolation controls.
+
+Verification:
+
+```bash
+systemctl status proxmox-firewall
+nft list ruleset
+```
+
+Verify authorized and unauthorized communication across
+all applicable forwarding boundaries.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -719,47 +1297,89 @@ Setting the default **FORWARD** policy to **DROP** blocks all inter-guest or rou
 **Level 2**
 
 **Description**\
-Kernel Samepage Merging (KSM) deduplicates identical memory pages across VMs/CTs.
-While this can reduce RAM usage, it also enables cross‑VM side‑channel attacks based on deduplication timing.
-In multi‑tenant or mixed‑trust clusters, **disable KSM**. In single‑tenant clusters where you fully trust all guests, you may enable KSM **after a risk review**.
+Kernel Samepage Merging deduplicates eligible memory pages
+to reduce physical memory usage.
+
+Memory deduplication may introduce cross-workload side-channel risks,
+particularly in multi-tenant or mixed-trust environments.
 
 **Measures**
 
-- **Check current state**
+Review the current KSM configuration:
 
-  ```bash
-  systemctl status ksmtuned
-  cat /sys/kernel/mm/ksm/run    # 0=stopped, 1=running, 2=stop & unmerge
-  ```
+```bash
+systemctl status ksmtuned
+cat /sys/kernel/mm/ksm/run
+cat /sys/kernel/mm/ksm/pages_shared
+cat /sys/kernel/mm/ksm/pages_sharing
+```
 
-- **Disable KSM** *(recommended for multi‑tenant / security‑sensitive)*:
+Review available memory:
 
-  ```bash
-  systemctl disable --now ksmtuned 2>/dev/null
-  systemctl disable --now ksm 2>/dev/null
-  echo 2 > /sys/kernel/mm/ksm/run     # stop and unmerge existing pages
-  ```
+```bash
+free -h
+grep -E 'MemTotal|MemAvailable' /proc/meminfo
+getconf PAGESIZE
+```
 
-- **Verify status/metrics**
+Estimate the approximate memory currently saved through KSM:
 
-  ```bash
-  grep -E 'full_scans|pages_merged|pages_sharing|run' /sys/kernel/mm/ksm/*
-  ```
+```bash
+echo "$(( $(cat /sys/kernel/mm/ksm/pages_sharing) * $(getconf PAGESIZE) / 1024 / 1024 )) MiB"
+```
 
-- **Leave KSM stopped**
+Where supported, disable KSM for sensitive virtual machines:
 
-   ```bash
-   echo 0 > /sys/kernel/mm/ksm/run
-   ```
+```bash
+qm set <<VMID>> --allow-ksm 0
+```
 
-- Verify that every VM has `Allow KSM` set to **false**
-   - `VM --> Hardware --> Memory` --> `Allow KSM`: **false**
-   - `qm set <<VMID>> --allow-ksm 0`
+For host-wide KSM disablement:
+
+- Disable installed services that automatically enable KSM.
+- Confirm that sufficient physical memory is available.
+- Stop KSM scanning.
+- Unmerge previously merged pages only where sufficient
+  memory capacity exists.
+
+Stop KSM scanning:
+
+```bash
+echo 0 > /sys/kernel/mm/ksm/run
+```
+
+Stop scanning and unmerge existing pages:
+
+```bash
+echo 2 > /sys/kernel/mm/ksm/run
+```
+
+After successful unmerging, leave scanning disabled:
+
+```bash
+echo 0 > /sys/kernel/mm/ksm/run
+```
+
+Verification:
+
+- Verify that the intended KSM settings are active.
+- Review physical memory utilization.
+- Verify per-VM KSM configuration where applicable.
+- Verify that the configuration persists following reboot.
+
+> [!CAUTION]
+> Unmerging previously merged pages may significantly increase
+> physical memory consumption.
+>
+> Do not perform this operation on memory-constrained hosts
+> without assessing the expected impact.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -781,6 +1401,8 @@ This ensures proper isolation and keeps the hypervisor dedicated to virtualizati
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -805,6 +1427,8 @@ This reduces the impact of container escapes and enables safer device and mount 
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -822,22 +1446,41 @@ This reduces the impact of container escapes and enables safer device and mount 
 **Level 1**
 
 **Description**\
-Establishes clear separation between management, storage and tenant networks when using SDN. VNets live inside Zones and must not overlap with host management.
-Avoid bridging host management into tenant VNets.
+Establishes clear separation between management, storage,
+and tenant networks when using Proxmox SDN.
 
 **Measures**
 
-- `Datacenter --> SDN`:
-   - Create one or more **Zones** (e.g., *simple*, *vxlan*, or *evpn*) to group VNets.
-   - For each tenant or environment, create a dedicated **VNet** in the appropriate Zone. Assign unique subnets and tags/VNIs.
-   - **Enable Firewall** on each VNet.
-- Keep the **host management interface** on a separate bridge; **do not** attach a host IP to tenant/guest VNets.
-- Document address plans to ensure **no overlapping CIDRs** across VNets.
+- Create appropriate SDN zones according to the required
+  network architecture.
+- Assign tenants and workloads to dedicated VNets.
+- Maintain documented address plans, VLAN assignments,
+  and VNI assignments.
+- Avoid overlapping subnets unless the architecture explicitly
+  supports and requires them.
+- Restrict access to host management interfaces.
+- Preserve host IP addresses required for routed VNets
+  and configured gateways.
+- Enable the applicable firewall and isolation controls.
+- Verify communication boundaries within and between VNets.
+
+> [!IMPORTANT]
+> Dedicated VNets do not automatically guarantee complete
+> tenant isolation.
+>
+> Security depends on the configured forwarding, routing,
+> firewall, and guest network policies.
+
+> [!NOTE]
+> Simple, VLAN, QinQ, VXLAN, and EVPN zones may require
+> different security and forwarding configurations.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -846,25 +1489,48 @@ Avoid bridging host management into tenant VNets.
 **Level 1**
 
 **Description**\
-Applies default‑deny at the VNet edge to reduce lateral movement between guests and VNets. **Forwarding rules require the nftables backend.**
+Restricts traffic passing through SDN VNets to explicitly
+authorized communication.
 
 **Measures**
 
-1. On every node that participates in SDN, enable nftables backend:  
-   `Node --> Firewall --> Options --> nftables = Yes`.
-2. For each **VNet**:
-   - **Enable Firewall**.
-   - Set **Default Policy**: **INPUT = DROP**, **OUTPUT = ACCEPT**, **FORWARD = DROP**.
-   - Allow only required services (e.g., DNS, DHCP to the approved gateway, application ports).
-3. Prefer **security groups** and **IP sets** for reusable allowlists.
+- Enable a supported firewall implementation providing
+  VNet-level forwarding functionality.
+- Identify required communication paths for each VNet.
+- Configure explicit allow rules for required traffic.
+- Apply a default-deny forwarding policy where appropriate.
+- Account for both directions of communication and the
+  applicable connection-tracking behavior.
+- Use security groups and IP sets where supported.
+
+VNet-level firewall rules use the `FORWARD` direction.
+
+Separate VNet-level `IN` and `OUT` rules are not supported.
 
 > [!CAUTION]
-> With the legacy iptables backend, VNet **FORWARD** rules are ignored. Use nftables for VNet‑level forwarding control.
+> VNet-level forwarding rules require the nftables-based
+> Proxmox firewall implementation.
+>
+> Do not assume that these rules are enforced when the
+> legacy firewall is active.
+
+Verification:
+
+Test authorized and unauthorized communication between:
+
+- Guests on the same node.
+- Guests on different nodes.
+- Guests within the same VNet.
+- Guests in different VNets.
+- Guests and configured gateways.
+- Guests and external networks.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -873,20 +1539,40 @@ Applies default‑deny at the VNet edge to reduce lateral movement between guest
 **Level 1**
 
 **Description**\
-Prevents rogue DHCP servers and malicious IPv6 Router Advertisements inside tenant VNets.
+Reduces unauthorized DHCP services, rogue IPv6 routers,
+and guest network identity spoofing.
 
 **Measures**
 
-- On each **VNet** firewall:
-   - **IPv4**: Allow `UDP 67->68` **only** from the trusted DHCP server or gateway IP/MAC. Drop all other DHCP server traffic.
-   - **IPv6**: Allow ICMPv6 **Router Advertisement** only from the designated router. Drop unsolicited RAs from guests.
-   - Permit DNS to approved resolvers only (TCP/UDP 53) if you control DNS.
-- Validate with `tcpdump` during a maintenance window to ensure only the intended sources pass.
+- Identify authorized DHCPv4 and DHCPv6 servers.
+- Restrict DHCP server responses to approved infrastructure.
+- Restrict IPv6 Router Advertisements to authorized routers.
+- Preserve legitimate IPv6 Neighbor Discovery functionality.
+- Enable supported guest MAC and IP filtering where appropriate.
+- Restrict DNS communication to approved resolvers where required.
+
+Use supported guest firewall controls, VNet firewall rules,
+or physical switch security features according to the
+network architecture.
+
+> [!NOTE]
+> Restricting conventional DNS traffic on TCP/UDP port 53
+> does not prevent encrypted DNS protocols such as DoH,
+> DoT, or DoQ.
+
+Verification:
+
+- Verify legitimate address assignment and gateway discovery.
+- Verify that unauthorized DHCP services and Router
+  Advertisements are blocked.
+- Verify guest MAC and IP spoofing protection where configured.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -904,10 +1590,23 @@ Limits exposure of the SDN overlay transport. VXLAN uses UDP 4789 between nodes;
 - Set consistent **MTU** across transport and VNet bridges to avoid fragmentation.
 - Monitor overlay health; alert on encapsulation errors or MTU drops.
 
+> [!IMPORTANT]
+> VXLAN provides encapsulation and network segmentation but
+> does not inherently provide encryption.
+>
+> Where confidentiality or cryptographic integrity protection
+> is required, use a supported encrypted underlay or another
+> appropriate transport security mechanism.
+
+Restrict VXLAN traffic to all explicitly authorized VTEPs,
+including approved external endpoints where applicable.
+
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -926,10 +1625,32 @@ Secures EVPN control plane peering when using the integrated BGP/EVPN controller
 - Prefer **GTSM/TTL security** where possible; avoid unnecessary `ebgp-multihop`.
 - Centralize FRR logs and monitor BGP session flaps.
 
+- Configure maximum-prefix limits where supported and appropriate.
+- Review route-import and route-export policies for unintended
+  route propagation.
+- Verify that authentication settings are supported by the
+  installed FRRouting version and Proxmox SDN integration.
+
+> [!CAUTION]
+> Manual changes to generated FRRouting configuration may be
+> overwritten when Proxmox regenerates the SDN configuration.
+>
+> Use supported configuration mechanisms and verify that
+> security-related settings persist after applying SDN changes.
+
+Verification:
+
+- Verify BGP peer status and accepted routes.
+- Verify that unauthorized peers cannot establish sessions.
+- Verify expected route propagation and tenant isolation.
+- Repeat validation after applying SDN configuration changes.
+
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -938,41 +1659,65 @@ Secures EVPN control plane peering when using the integrated BGP/EVPN controller
 **Level 1**
 
 **Description**\
-Ensures the Linux bridge path is filtered by the firewall and the host does not act as a router for tenant traffic.
+Reduces unintended host routing and network forwarding while
+preserving functionality required by the configured SDN architecture.
 
 **Measures**
 
-- **Load bridge netfilter** at boot:
-   - `/etc/modules-load.d/pve-bridge.conf`
+Review existing forwarding settings:
 
-   ```ini
-   br_netfilter
-   ```
+```bash
+sysctl net.ipv4.ip_forward
+sysctl net.ipv6.conf.all.forwarding
+sysctl net.ipv4.conf.all.proxy_arp
+ip route
+ip -6 route
+```
 
-   - Activate now: `modprobe br_netfilter`
-- **Persist sysctls** in `/etc/sysctl.d/20-pve-sdn.conf`:
+Review the actual per-interface forwarding and neighbor
+discovery configuration where applicable.
 
-   ```ini
-   net.bridge.bridge-nf-call-iptables = 1
-   net.bridge.bridge-nf-call-ip6tables = 1
-   net.bridge.bridge-nf-filter-vlan-tagged = 1
-   net.ipv4.ip_forward = 0
-   net.ipv6.conf.all.forwarding = 0
-   net.ipv6.conf.default.forwarding = 0
-   net.ipv4.conf.all.proxy_arp = 0
-   net.ipv4.conf.default.proxy_arp = 0
-   ```
+Determine whether the host provides:
 
-   - Apply: `sysctl --system`
-- Validate: traffic between VMs in different VNets **does not** pass without explicit allow‑rules.
+- Guest gateways.
+- Routed SDN networks.
+- Network Address Translation.
+- EVPN routing.
+- Proxy ARP or other required neighbor discovery functionality.
 
-> [!NOTE]
-> Enabling bridge netfilter can increase latency and CPU usage, especially at very high packet rates. Validate performance on your hardware and adjust offloading features only if required.
+For hosts that must not perform IP routing, disable
+unnecessary forwarding only after validating that it
+is not operationally required.
+
+For routed SDN environments, preserve the forwarding
+and neighbor discovery settings required by the architecture.
+
+Enforce communication restrictions through supported
+Proxmox firewall mechanisms and upstream network ACLs.
+
+> [!CAUTION]
+> Do not globally disable IPv4 forwarding, IPv6 forwarding,
+> or proxy ARP on systems requiring these functions.
+>
+> Disabling required forwarding may interrupt routed SDN,
+> NAT, and gateway functionality.
+>
+> Do not apply legacy bridge-netfilter sysctls universally
+> across different firewall implementations.
+
+Verification:
+
+- Verify that unauthorized forwarding is prevented.
+- Verify required routing, NAT, migration, and SDN functionality.
+- Verify the effective firewall rules.
+- Repeat testing following reboot and SDN configuration changes.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -985,19 +1730,42 @@ Ensures the Linux bridge path is filtered by the firewall and the host does not 
 **Level 1**
 
 **Description**\
-Improves auditing and accountability by assigning each administrator a unique `@pam`/`@pve` (or LDAP) account.
+Improves auditing and accountability by assigning each administrator
+a unique identity.
 
 **Measures**
 
+- Assign a unique account to each administrator.
+- Select an appropriate supported authentication realm.
+- Prefer centrally managed identities where appropriate.
+- Do not use shared accounts for routine administration.
+- Use dedicated service identities for automation.
+- Disable or remove accounts when access is no longer required.
+
+Example using the Proxmox VE authentication realm:
+
 ```bash
-pveum useradd <<alice@pam>> --comment "<<Alice - PVE Admin>>"
-pveum acl modify / --user <<alice@pam>> --role <<PVEAdmin>>
+pveum user add <<alice@pve>> --comment "<<Alice - PVE Admin>>"
+pveum passwd <<alice@pve>>
 ```
+
+For PAM authentication, create the corresponding Linux account
+using the appropriate operating system procedure before adding
+the Proxmox user.
+
+Assign permissions according to
+[2.1.2 Grant Least Privilege](#212-grant-least-privilege).
+
+> [!NOTE]
+> Creating a Proxmox user in the PAM realm does not automatically
+> create the corresponding Linux account.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1006,18 +1774,43 @@ pveum acl modify / --user <<alice@pam>> --role <<PVEAdmin>>
 **Level 1**
 
 **Description**\
-Limits potential blast radius by assigning the **smallest** role necessary (e.g., `PVEAuditor` instead of `PVEAdmin`).
+Limits the impact of compromised administrative accounts
+by assigning only the permissions required for the intended
+operational tasks.
 
 **Measures**
 
-- Map each operational task to the minimal role needed.
-   - `pveum acl modify <</vms/100>> --user <<alice@pam>> --role <<PVEAuditor>>`
-- Review assignments quarterly.
+- Map each operational task to the minimum required privileges.
+- Assign permissions at the smallest applicable resource path.
+- Review ACL inheritance and propagation.
+- Use groups for consistent access management where supported.
+- Separate administrative, monitoring, backup, and automation identities.
+- Avoid unrestricted administrative roles where a narrower
+  role is sufficient.
+- Review effective permissions.
+- Remove unused permissions and obsolete role assignments.
+- Review administrative access at regular intervals.
+
+Example role assignments:
+
+| Role | Example Use |
+| --- | --- |
+| `PVEAuditor` | Read-only access to approved resources |
+| `PVEVMUser` | Limited access to assigned virtual machines |
+| `PVEVMAdmin` | Administration of assigned virtual machines |
+| `PVEAdmin` | Broader infrastructure administration |
+| `Administrator` | Unrestricted administration |
+
+Review the privileges included in each role before assignment.
+
+Create custom roles where built-in roles grant unnecessary privileges.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1026,21 +1819,43 @@ Limits potential blast radius by assigning the **smallest** role necessary (e.g.
 **Level 1**
 
 **Description**\
-Two-factor authentication (2FA) adds an additional factor (TOTP or YubiKey OTP) to mitigate password compromise.
+Protects interactive administrative access against compromise
+of a single authentication factor.
 
 **Measures**
 
-- `Datacenter --> Permissions --> Users --> Edit --> Two-Factor` --> enable and enroll token.
-- Require 2FA for all `@pam` and `@pve` realms via **Datacenter Options**.
-- `pveum realm modify <<pam>> --tfa type=<<oath>>`
+- Enable multi-factor authentication for privileged interactive accounts.
+- Prefer phishing-resistant WebAuthn security keys where supported.
+- Use TOTP where WebAuthn is unavailable or unsuitable.
+- Enforce MFA through the authentication realm or external
+  identity provider where supported.
+- Store recovery codes securely and independently of the
+  protected system.
+- Review MFA enrollment and recovery procedures periodically.
 
-> [!NOTE]
-> **Exception for** `root`, see [2.1.4](#214-break-glass-emergency-access)
+Verification:
+
+- Verify that administrative authentication requires the
+  configured second factor.
+- Verify that recovery factors remain available.
+- Test the approved emergency-access procedure.
+
+> [!IMPORTANT]
+> Enrolling a second factor and enforcing its use are separate
+> security requirements.
+>
+> Proxmox application-level MFA does not automatically protect
+> operating system SSH access, physical consoles, or BMC interfaces.
+
+See [2.1.4 Break-glass (Emergency) Access](#214-break-glass-emergency-access)
+for emergency-access requirements.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1049,25 +1864,51 @@ Two-factor authentication (2FA) adds an additional factor (TOTP or YubiKey OTP) 
 **Level 1**
 
 **Description**\
-Maintain a sealed, offline “break-glass” root credential for emergencies **without** 2FA. Use personalized accounts with 2FA for daily operations.
+Maintains independently recoverable privileged access for
+emergencies, including authentication failures, identity provider
+outages, and network configuration errors.
 
 **Measures**
 
-- Configure personalized @pam or directory accounts with 2FA for admins.
-- Generate a strong root password and store it offline in a tamper-evident container.
-- Log any use of break-glass. Rotate the password immediately after use.
+- Use personalized accounts with MFA for routine administration.
+- Maintain a dedicated emergency-access procedure.
+- Generate a long, unique, randomly generated root password.
+- A minimum of 24 random characters is recommended for
+  manually managed emergency credentials.
+- Store emergency credentials offline or in an independently
+  accessible emergency credential vault.
+- Maintain independently recoverable MFA factors or recovery codes
+  where applicable.
+- Maintain access through an authorized physical or
+  out-of-band console.
+- Restrict emergency credentials to authorized personnel.
+- Log and investigate every use of emergency access.
+- Rotate exposed emergency credentials after use.
+- Test emergency access periodically.
 
-- Password policy:
-   - min length: 20
-   - min uppercase: 3
-   - min lowercase: 3
-   - min numbers: 3
-   - min special: 3
+> [!IMPORTANT]
+> Emergency GUI access and emergency operating system access
+> are separate access paths.
+>
+> Do not universally exempt privileged GUI accounts from MFA.
+>
+> Where an MFA exemption is necessary to satisfy documented
+> recovery requirements, implement appropriate compensating
+> controls, including strict network access restrictions,
+> independent credential storage, and monitoring.
+
+> [!NOTE]
+> Emergency interactive root access must be distinguished from
+> product-managed root SSH communication required by PVE clusters.
+>
+> Preserve required key-based cluster communication.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1114,13 +1955,28 @@ Proxmox VE adds an additional layer through PVE RBAC (roles + paths) and API tok
    - Scope ACLs to the minimum required paths and permissions.
    - Set expiration and rotate tokens regularly.
    - Never use `root@pam` API tokens for automation.
-   - See [2.2 API Tokens](#22-api-tokens) for details.
    - **See [2.2 API Tokens](#22-api-tokens) for details.**
+
+> [!IMPORTANT]
+> Proxmox application RBAC and Linux operating system permissions
+> are separate authorization mechanisms.
+>
+> Application-level administrative permissions do not automatically
+> grant Linux root privileges.
+>
+> Linux accounts with unrestricted sudo access must be treated
+> as equivalent to root.
+>
+> Review sudo permissions for commands that allow arbitrary
+> command execution, privileged file modification, or access
+> to interpreters.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1131,18 +1987,64 @@ Proxmox VE adds an additional layer through PVE RBAC (roles + paths) and API tok
 **Level 1**
 
 **Description**\
-For automations, this step replaces password-based authentication with revocable API tokens that can be scoped to specific paths.
+Replaces password-based automation authentication with dedicated,
+revocable API credentials having appropriately scoped permissions
+and expiration times.
 
 **Measures**
 
-- `pveum user token add <<alice@pam myapp --expire 2026-12-31>>`
-- Assign ACL on `<</vms/100>>` if the app only manages one VM.
-- Review assignments quarterly.
+Create a dedicated service identity:
+
+```bash
+pveum user add <<svc-monitor@pve>>
+```
+
+Create a privilege-separated API token:
+
+```bash
+pveum user token add <<svc-monitor@pve>> <<monitoring>> \
+  --privsep 1 \
+  --expire "$(date -d '+90 days' +%s)"
+```
+
+Example ACL assignments for read-only access to VM 100:
+
+```bash
+pveum acl modify /vms/100 \
+  --users <<svc-monitor@pve>> \
+  --roles PVEAuditor
+
+pveum acl modify /vms/100 \
+  --tokens '<<svc-monitor@pve!monitoring>>' \
+  --roles PVEAuditor
+```
+
+Adapt the resource path and role to the actual automation requirements.
+
+Store the generated token secret securely.
+
+Verification:
+
+```bash
+pveum user permissions <<svc-monitor@pve>>
+
+pveum user token permissions <<svc-monitor@pve>> <<monitoring>>
+```
+
+Verify that required API operations succeed and unauthorized
+operations are rejected.
+
+> [!NOTE]
+> With privilege separation enabled, the token's effective
+> permissions are restricted by both the associated user
+> permissions and the token permissions.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1151,17 +2053,32 @@ For automations, this step replaces password-based authentication with revocable
 **Level 1**
 
 **Description**\
-Minimizes damage if a token leaks.
+Minimizes the impact of compromised API tokens by restricting
+their effective permissions.
 
 **Measures**
 
-- Use roles such as `PVEVMAdmin` rather than `PVEAdmin`.
-- Review assignments quarterly.
+- Enable privilege separation.
+- Use dedicated identities for different automation systems.
+- Assign only the privileges required by the actual API operations.
+- Scope ACLs to the smallest applicable resource path.
+- Prefer custom roles where built-in roles grant unnecessary privileges.
+- Avoid tokens associated with `root@pam`.
+- Review inherited and effective permissions.
+- Remove unused tokens and obsolete ACL assignments.
+- Review token permissions at regular intervals.
+
+Verification:
+
+- Verify that required API operations succeed.
+- Verify that unauthorized administrative operations are rejected.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1170,17 +2087,27 @@ Minimizes damage if a token leaks.
 **Level 1**
 
 **Description**\
-Prevents plaintext exposure of secrets in scripts or CI logs.
+Prevents unauthorized disclosure of API credentials.
 
 **Measures**
 
-- Store secrets in HashiCorp Vault, CyberArk, Bitwarden, **or a similar** vault solution.
+- Store secrets in HashiCorp Vault, CyberArk, Bitwarden,
+  or an appropriate equivalent secret-management solution.
+- Use restricted credential files or supported systemd credentials
+  for unattended services where appropriate.
+- Do not store API secrets directly in scripts.
+- Do not expose secrets through command-line arguments,
+  shell history, debugging output, or CI logs.
 - Never commit tokens to Git or other version-control systems.
+- Restrict secret access to the service identities that require it.
+- Revoke exposed or compromised tokens immediately.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1189,17 +2116,61 @@ Prevents plaintext exposure of secrets in scripts or CI logs.
 **Level 1**
 
 **Description**\
-Limits lifetime of compromised tokens.
+Limits the lifetime and potential impact of compromised API credentials.
 
 **Measures**
 
-- Set `--expire` when creating tokens.
-- Rotate every 365 days.
+- Define token lifetimes according to their privileges and exposure.
+- Configure expiration when creating API tokens.
+- Prefer shorter lifetimes where automated rotation is available.
+- Monitor upcoming token expiration.
+- Generate replacement tokens before existing tokens expire.
+- Update dependent applications and verify functionality.
+- Revoke superseded tokens after successful replacement.
+- Immediately revoke tokens suspected of compromise.
+- Remove unused service identities and credentials.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 2.2.5 Enforce API Token Security Policies
+
+**Level 2**
+
+**Description**\
+Enforces consistent security requirements for newly created
+and modified API tokens.
+
+**Measures**
+
+- Review the available API token policy settings in the
+  datacenter configuration.
+- Configure an appropriate maximum token lifetime.
+- Require privilege separation where supported.
+- Restrict inappropriate extensions of token validity.
+- Configure expiration defaults according to the organizational policy.
+- Audit existing API tokens and remediate noncompliant credentials.
+- Validate compatibility with external automation, monitoring,
+  and centralized management tools.
+
+> [!NOTE]
+> Introducing an API token policy does not necessarily
+> invalidate or remediate existing noncompliant tokens.
+>
+> Perform a separate review of existing credentials.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1210,19 +2181,68 @@ Limits lifetime of compromised tokens.
 **Level 1**
 
 **Description**\
-Eliminates man-in-the-middle (MITM) risk and browser warnings by replacing each node’s default self-signed certificate
-with a certificate issued by an internal CA or Let’s Encrypt.
+Provides authenticated and encrypted communication with the
+Proxmox VE web interface and API using a trusted certificate
+authority and validated server identities.
 
 **Measures**
 
-1. **Per host**: Navigate to `Datacenter --> <<node>> --> System --> Certificates` and upload the full-chain PEM certificate with its private key.
-   - `pvenode cert set --certificates /root/fullchain.pem --key /root/privkey.pem`
-2. Prefer ACME/Let’s Encrypt for automated issuance, see [2.3.2 Automate Certificate Renewal](#232-automate-certificate-renewal).
+- Use certificates issued by an organizational CA or trusted
+  public certificate authority.
+- Ensure certificate subject alternative names match the
+  node hostnames.
+- Protect certificate private keys.
+- Ensure administrative clients trust the issuing CA.
+
+Install a custom certificate through:
+
+`Datacenter --> <<node>> --> System --> Certificates`
+
+Alternatively:
+
+```bash
+pvenode cert set /root/fullchain.pem /root/privkey.pem --restart 1
+```
+
+When replacing an existing custom or ACME certificate, review
+the supported `--force` option before applying the change.
+
+> [!CAUTION]
+> Do not manually replace the Proxmox-managed cluster CA or
+> automatically generated node certificates:
+>
+> - `/etc/pve/pve-root-ca.pem`
+> - `/etc/pve/priv/pve-root-ca.key`
+> - `/etc/pve/local/pve-ssl.pem`
+> - `/etc/pve/local/pve-ssl.key`
+>
+> Use supported Proxmox certificate-management procedures.
+
+Verification:
+
+```bash
+openssl s_client \
+  -connect <<pve01.example.com>>:8006 \
+  -servername <<pve01.example.com>> \
+  -verify_hostname <<pve01.example.com>> \
+  -verify_return_error </dev/null
+```
+
+Verify the certificate chain, hostname, validity period, and
+application connectivity.
+
+For internal certificate authorities, ensure the issuing CA
+is trusted by the verification client.
+
+> [!NOTE]
+> Prefer ACME/Let’s Encrypt for automated issuance, see [2.3.2 Automate Certificate Renewal](#232-automate-certificate-renewal).
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1231,22 +2251,62 @@ with a certificate issued by an internal CA or Let’s Encrypt.
 **Level 1**
 
 **Description**\
-Prevents expired-cert outages.
+Automates certificate issuance and renewal using ACME to reduce
+the risk of expired certificates and manual configuration errors.
 
 **Measures**
 
-1. **Register a cluster-wide ACME account** at `Datacenter --> ACME --> Add Account`.
-   - `pvenode acme account register <<default OR account-name>> <<mail@example.com>> <<--directory=http://Your-ACME.com>>`
-2. **If you are using the DNS-01 challenge, configure the required plugin** under `Datacenter --> ACME`.
-   - `pvenode acme plugin add <<plugin‑name>> <<OPTIONS>>`
-3. **Per host** (certificates are issued and stored node-locally):  
-   1. Add the node’s FQDN at `Node --> System --> Certificates --> ACME`.
-      - `pvenode config set --acme account=<<name>> <<domains=<<domain>> --acmedomain domain=<<domain>> alias=<<domain>> plugin=<<plugin name>> >>`
-   2. Click **Order Certificate** in the GUI to request and install the certificate.
-      - `pvenode acme cert order`
+1. Register an ACME account under `Datacenter --> ACME`.
+
+   ```bash
+   pvenode acme account register <<default>> <<admin@example.com>>
+   ```
+
+2. Select the appropriate challenge method.
+
+   - HTTP-01 requires the ACME server to reach the challenge endpoint.
+   - DNS-01 is recommended where inbound HTTP access is undesirable.
+
+3. When using DNS-01, configure the required challenge plugin.
+
+   Example using Cloudflare:
+
+   ```bash
+   pvenode acme plugin add dns <<cloudflare>> \
+     --api cf \
+     --data /root/cloudflare-acme.env
+   ```
+
+   The credential file must contain the parameters required
+   by the selected DNS provider.
+
+4. Configure the node certificate:
+
+   ```bash
+   pvenode config set \
+     --acme 'account=<<default>>' \
+     --acmedomain0 'domain=<<pve01.example.com>>,plugin=<<cloudflare>>'
+   ```
+
+5. Request the certificate:
+
+   ```bash
+   pvenode acme cert order
+   ```
+
+6. Monitor certificate expiration and automatic renewal.
 
 > [!NOTE]
-> ACME accounts and challenge plugins are **cluster-wide** (Datacenter scope), but certificates are issued and stored **per node**.
+> ACME accounts and challenge plugins are configured cluster-wide.
+> Certificates are issued and stored per node.
+
+> [!IMPORTANT]
+> Use HTTPS endpoints for external ACME directory services.
+>
+> Restrict DNS provider credentials to the minimum required
+> permissions and DNS zones.
+>
+> Protect temporary and persistent DNS credential files.
 
 > [!TIP]
 > See the PVE wiki: [Certificate Management](https://pve.proxmox.com/wiki/Certificate_Management)
@@ -1255,6 +2315,8 @@ Prevents expired-cert outages.
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1263,9 +2325,17 @@ Prevents expired-cert outages.
 **Level 1**
 
 **Description**\
-Blocks brute-force attempts.
+Provides supplementary protection against repeated authentication
+failures by temporarily restricting access from offending sources.
 
 **Measures**
+
+Install Fail2Ban:
+
+```bash
+apt update
+apt install fail2ban
+```
 
 - Add to `/etc/fail2ban/jail.local` (or another **appropriate** *.local* file):
 
@@ -1275,7 +2345,6 @@ Blocks brute-force attempts.
    enabled = true
    port = ssh
    filter = sshd
-   logpath = /var/log/auth.log
    maxretry = 3
    findtime = 2h
    bantime = 1h
@@ -1303,10 +2372,342 @@ Blocks brute-force attempts.
    - `fail2ban-client status sshd`
    - `fail2ban-client status proxmox`
 
+> [!NOTE]
+> The retry, detection, and ban durations represent example values.
+> Adjust them according to the environment and administrative
+> access requirements.
+>
+> Verify that the configured ban action is compatible with the
+> active firewall implementation.
+
+Verification:
+
+```bash
+fail2ban-client -t
+fail2ban-regex systemd-journal \
+  /etc/fail2ban/filter.d/proxmox.conf
+```
+
+Validate the product-specific filter against representative
+authentication failure events.
+
+Generate controlled authentication failures from an authorized
+test system and verify:
+
+- Invalid usernames and passwords are detected.
+- The intended source address is identified.
+- The configured ban threshold is enforced.
+- Banned connections are blocked by the active firewall.
+- Legitimate administrative and cluster operations remain available.
+
+> [!CAUTION]
+> Authentication log formats may change between product versions.
+>
+> When using a reverse proxy, verify that the detected source
+> address is trustworthy and that the ban action does not
+> unintentionally block the proxy itself.
+>
+> An active Fail2Ban service does not demonstrate that the
+> configured filters and ban actions work correctly.
+
+> [!WARNING]
+> Product-specific filters require validation against the installed
+> product version before production use.
+
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 2.3.4 Disable HTTP Response Compression
+
+**Level 2**
+
+**Description**\
+Disables HTTP response compression in the `pveproxy` daemon to mitigate
+BREACH-class compression side-channel attacks against authenticated web
+sessions.
+
+This control provides additional protection against HTTP compression
+side-channel attacks. Such attacks may remain possible even when
+the connection is protected by correctly configured TLS.
+
+> [!NOTE]
+> Impact:
+> Disabling HTTP response compression may increase the bandwidth required
+> by the web interface. Restarting `pveproxy` may interrupt active GUI
+> sessions, guest consoles, shells, and long-running API requests.
+
+**Measures**
+
+- Back up the existing `/etc/default/pveproxy` configuration.
+- Add or update the following setting in `/etc/default/pveproxy`:
+
+```ini
+COMPRESSION=0
+```
+
+- Apply the change during a maintenance window:
+
+```bash
+systemctl restart pveproxy.service spiceproxy.service
+```
+
+Verification
+
+- Verify that both services are running:
+
+```bash
+systemctl is-active pveproxy.service spiceproxy.service
+```
+
+- Request a compressible resource from the web interface:
+
+```bash
+curl -sS -D - -o /dev/null \
+  -H 'Accept-Encoding: gzip' \
+  https://<<pve01.example.com>>:8006/pve2/js/pvemanagerlib.js
+```
+
+Replace the hostname with the actual node hostname and ensure that the
+certificate is trusted by the client.
+
+- Confirm that the resource is returned successfully.
+- Confirm that the response does not contain a `Content-Encoding: gzip`
+  header.
+- Compare the result against the same request before applying the control.
+- Verify GUI access, API access, noVNC, and SPICE where applicable.
+
+> [!NOTE]
+> OpenSSL TLS compression information does not verify HTTP response
+> compression. If a reverse proxy is used, verify that it does not
+> reintroduce compression for affected responses.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+##### 2.3.5 Restrict TLS Protocols and Cipher Suites
+
+**Level 2**
+
+**Description**\
+Restricts the TLS protocols and cipher suites supported by the Proxmox VE
+web interface and API according to organizational security requirements.
+
+Proxmox VE already provides default cipher suites. Modify these defaults
+only when required by the applicable security policy or threat model.
+
+> [!NOTE]
+> Disabling TLS 1.2 may prevent older browsers, API clients, monitoring
+> systems, backup integrations, and other management tools from connecting.
+
+**Measures**
+
+- Review the TLS configuration supported by the installed Proxmox VE version:
+
+```bash
+man pveproxy
+```
+
+- Back up the existing `/etc/default/pveproxy` configuration.
+- Where TLS 1.3-only operation is required and all clients support it,
+  add or update the following setting:
+
+```ini
+DISABLE_TLS_1_2=1
+```
+
+- Ensure that TLS 1.3 has not been disabled.
+- Retain the default cipher suites unless an alternative configuration
+  is explicitly required.
+
+If explicit TLS 1.3 cipher suite configuration is required, the following
+represents the documented Proxmox default at the time of writing:
+
+```ini
+CIPHERSUITES="TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+```
+
+- Apply changes during a maintenance window:
+
+```bash
+systemctl restart pveproxy.service spiceproxy.service
+```
+
+Verification:
+
+Verify that TLS 1.3 connections succeed:
+
+```bash
+openssl s_client \
+  -connect <<pve01.example.com>>:8006 \
+  -servername <<pve01.example.com>> \
+  -tls1_3 -brief </dev/null
+```
+
+Verify TLS 1.2 behavior:
+
+```bash
+openssl s_client \
+  -connect <<pve01.example.com>>:8006 \
+  -servername <<pve01.example.com>> \
+  -tls1_2 -brief </dev/null
+```
+
+If TLS 1.2 has intentionally been disabled, the second handshake must fail.
+A successful TLS 1.3 handshake must still be possible.
+
+Verify all required GUI, API, monitoring, cluster-management, and console
+operations after applying the configuration.
+
+> [!NOTE]
+> The `CIPHERSUITES` setting controls TLS 1.3 cipher suites.
+> The `CIPHERS` setting controls cipher suites for TLS 1.2 and earlier.
+> Configuring `CIPHERSUITES` alone does not disable TLS 1.2.
+
+> [!CAUTION]
+> Do not disable both TLS 1.2 and TLS 1.3.
+> Proxmox does not recommend manually restricting supported TLS versions
+> without a specific requirement.
+
+> [!NOTE]
+> Successful TLS protocol negotiation does not independently verify
+> certificate trust or hostname validation. Certificate verification
+> must be performed separately, as described in
+> [2.3.1 Install Trusted Certificates](#231-install-trusted-certificates).
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 2.3.6 Restrict pveproxy Access
+
+**Level 2**
+
+**Description**\
+Provides application-level source restrictions for the Proxmox VE
+web interface and API as an additional security layer.
+
+**Measures**
+
+- Identify authorized administrative networks.
+- Identify all required cluster peer addresses and management clients.
+- Back up `/etc/default/pveproxy`.
+
+Example configuration:
+
+```ini
+ALLOW_FROM="<<10.0.10.0/24,10.0.20.11,10.0.20.12,10.0.20.13>>"
+DENY_FROM="all"
+POLICY="allow"
+```
+
+Replace the example addresses with the actual required sources.
+
+Apply the configuration during a maintenance window:
+
+```bash
+systemctl restart pveproxy.service spiceproxy.service
+```
+
+> [!CAUTION]
+> Cluster nodes require access to pveproxy for inter-node API
+> communication.
+>
+> Do not restrict access to administrative client addresses alone.
+>
+> Binding pveproxy to a specific `LISTEN_IP` is generally not
+> recommended on clustered systems.
+
+Verification:
+
+- Verify access from authorized sources.
+- Verify rejection of unauthorized sources.
+- Verify communication between all cluster nodes.
+- Verify GUI navigation, API operations, noVNC, and SPICE.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 2.3.7 Secure Reverse Proxy Integration
+
+**Level 2**
+
+**Applicability**\
+Applies when the Proxmox VE web interface or API is accessed through
+a reverse proxy.
+
+**Description**\
+Preserves trustworthy client IP logging and prevents unauthorized
+clients from supplying trusted proxy headers.
+
+**Measures**
+
+- Restrict backend access to authorized reverse proxies and
+  administrative networks.
+- Use TLS between the reverse proxy and Proxmox VE.
+- Configure the proxy to overwrite or sanitize incoming client-IP headers.
+- Preserve required WebSocket functionality.
+- Restrict trusted client-IP headers to explicitly authorized proxies.
+
+Where supported by the installed PVE version, configure
+`/etc/default/pveproxy`:
+
+```ini
+PROXY_REAL_IP_HEADER="X-Forwarded-For"
+PROXY_REAL_IP_ALLOW_FROM="<<10.0.10.50>>"
+```
+
+Replace the address with the actual trusted reverse proxy.
+
+Apply the configuration during a maintenance window:
+
+```bash
+systemctl restart pveproxy.service spiceproxy.service
+```
+
+> [!CAUTION]
+> Restarting the proxy services may interrupt active GUI sessions,
+> guest consoles, shells, and long-running API requests.
+
+Verification:
+
+- Verify that logs contain the expected client address.
+- Verify that untrusted sources cannot override logged client addresses.
+- Verify API and WebSocket functionality.
+- Verify that the backend certificate is validated by the reverse proxy.
+
+> [!NOTE]
+> Real-client-IP logging does not automatically change all firewall,
+> authentication, or Fail2Ban source-address handling.
+> Test these mechanisms separately.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1317,32 +2718,59 @@ Blocks brute-force attempts.
 **Level 1**
 
 **Description**\
-Maintains quorum and keeps the cluster operational even if a NIC, switch, or VLAN fails by routing Corosync traffic over at least **two independent network interfaces** (`ring0` and `ring1`).
+Reduces the risk of cluster communication loss caused by failure
+of an individual network interface, switch, or communication path.
 
 **Measures**
 
-1. Equip every node with a second NIC on a separate switch or VLAN dedicated to Corosync.
-2. Define both rings in `/etc/pve/corosync.conf`, e.g.:
+- Configure multiple Corosync links where supported by the
+  available infrastructure.
+- Use independent physical network paths where possible.
+- Restrict Corosync communication to authorized cluster members.
+- Avoid sharing Corosync links with high-volume storage traffic.
+- Monitor latency, packet loss, and link availability.
 
-   ```ini
-   nodelist {
-     node {
-       name node1
-       ring0_addr  <<10.10.0.1>>
-       ring1_addr  <<10.20.0.1>>
-     }
-   }
-   ```
+Review the existing configuration:
 
-3. Reload configuration: `systemctl restart corosync` (one node at a time).
-4. Validate redundancy:
-   - `corosync-cfgtool -s` -> both rings show link status: **OK**.
-   - Temporarily unplug one ring; `pvecm status` must still report **Quorate**.
+```bash
+pvecm status
+corosync-cfgtool -s
+cat /etc/pve/corosync.conf
+```
+
+Follow the official Proxmox procedure when adding or modifying
+Corosync links.
+
+Account for:
+
+- Existing cluster membership.
+- Link address assignments.
+- Configuration versioning.
+- Cluster-wide configuration consistency.
+- Current quorum and HA status.
+
+> [!CAUTION]
+> Incorrect manual changes to `corosync.conf` may cause
+> cluster communication failures or loss of quorum.
+>
+> Do not restart Corosync unnecessarily.
+>
+> Separate VLANs using the same physical uplink do not
+> provide independent physical failure paths.
+
+Verification:
+
+- Verify all configured Corosync links.
+- Test individual link failures during a controlled
+  maintenance window.
+- Verify that quorum and required services remain available.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1351,26 +2779,41 @@ Maintains quorum and keeps the cluster operational even if a NIC, switch, or VLA
 **Level 1**
 
 **Description**\
-Enables SSL/TLS and HMAC validation for Corosync traffic (`secauth: on`), protecting cluster messaging from spoofing.
+Protects cluster communication using the authentication and
+encryption mechanisms provided by Corosync and Kronosnet.
 
 **Measures**
 
-Verify `secauth` is enabled (default true); no change needed unless explicitly disabled.
+- Verify that the cluster uses supported Corosync authentication
+  and encryption settings.
+- Review the existing `secauth`, `crypto_cipher`, and `crypto_hash`
+  configuration where applicable.
+- Restrict access to cluster authentication keys.
+- Restrict Corosync communication to authorized cluster members.
+- Preserve product-managed authentication configuration.
 
-- `/etc/pve/corosync.conf`
+Review the configured security parameters:
 
-   ```ini
-   totem {
-     secauth: on
-   }
-   ```
+```bash
+grep -E 'secauth|crypto_cipher|crypto_hash' \
+  /etc/pve/corosync.conf
+```
 
-- If changed, restart one node at a time.
+Review effective runtime configuration:
+
+```bash
+corosync-cmapctl | grep -E 'crypto|secauth'
+```
+
+Interpret the results according to the installed Corosync version
+and transport configuration.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1379,23 +2822,51 @@ Verify `secauth` is enabled (default true); no change needed unless explicitly d
 **Level 1**
 
 **Description**\
-Set `size` and `min_size` to meet failure tolerance and configure CRUSH rules so replicas land on different failure domains.
+Reduces the risk of data loss and storage unavailability by aligning
+Ceph redundancy settings with the physical failure domains.
 
 **Measures**
 
-- Minimum replication
-   - `size = 3`, `min_size = 2` for tolerance of one OSD or host failure.
-- CRUSH rules
-   - Choose failure domain per risk: host, chassis, rack or row.
-   - Verify placement: `ceph osd tree` and `ceph osd crush rule list` then test with ceph osd map.
-- Health checks
-   - Alert on `HEALTH_WARN` and `HEALTH_ERR`.
-   - Simulate failures in a lab to confirm data remains available with your min_size.
+For replicated pools requiring tolerance of an individual host failure:
+
+- Configure a replication size of 3 where sufficient independent
+  hosts and storage resources are available.
+- Configure `min_size=2` where appropriate.
+- Use a CRUSH rule with a host-level failure domain.
+- Ensure that sufficient capacity remains available following
+  the failure of an individual host.
+
+Review pool and CRUSH configuration:
+
+```bash
+ceph osd pool ls detail
+ceph osd crush rule dump
+ceph osd tree
+ceph health detail
+```
+
+For erasure-coded pools, evaluate the configured data and coding
+chunks, minimum availability requirements, and failure-domain
+placement separately.
+
+> [!IMPORTANT]
+> Replication size alone does not determine host-level fault tolerance.
+>
+> Replica placement, monitor quorum, network availability, and
+> remaining storage capacity must also be considered.
+
+> [!CAUTION]
+> Changing pool replication or CRUSH configuration can trigger
+> substantial data movement.
+>
+> Evaluate available capacity and cluster health before modification.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1404,16 +2875,54 @@ Set `size` and `min_size` to meet failure tolerance and configure CRUSH rules so
 **Level 2**
 
 **Description**\
-Encrypts OSD data.
+Protects Ceph data at rest using encrypted OSD storage devices.
 
 **Measures**
 
-- Tick **Encryption** when creating each OSD.
+- Enable supported OSD encryption when creating new OSDs.
+- Document encryption-key management and recovery requirements.
+- Protect Ceph administrative credentials and monitor configuration.
+- Ensure that encryption keys remain recoverable after a
+  host or cluster failure.
+- Evaluate the performance impact using representative workloads.
+
+For an existing unencrypted OSD, use a planned replacement or
+recreation procedure where conversion is required.
+
+Before any OSD replacement:
+
+- Verify cluster health and available capacity.
+- Verify that the OSD can be removed safely.
+- Confirm that data redundancy remains within the required policy.
+
+Verification:
+
+Review the OSD and block-device configuration:
+
+```bash
+ceph-volume lvm list
+lsblk -o NAME,TYPE,FSTYPE,MOUNTPOINTS
+```
+
+Verify the presence and correct use of the expected encrypted
+device mappings.
+
+> [!CAUTION]
+> OSD recreation is a potentially destructive operation.
+> Do not recreate multiple OSDs without validating cluster health
+> and redundancy between operations.
+
+> [!NOTE]
+> OSD encryption does not protect decrypted data from an attacker
+> with sufficient privileges on a running Ceph host.
+> It does not replace network encryption or CephX authentication.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1421,35 +2930,216 @@ Encrypts OSD data.
 
 **Level 2**
 
+**Applicability**\
+Applies to Proxmox VE installations using Ceph storage.
+
 **Description**\
-Encrypts client<->OSD and OSD<->OSD traffic using Ceph Messenger “secure” mode, preventing eavesdropping or tampering on the network.
+Protects Ceph network communication using the secure connection
+mode of Ceph Messenger v2.
+
+Messenger v2 supports `crc` and `secure` connection modes.
+The secure mode provides confidentiality and cryptographic
+integrity protection for network traffic.
 
 **Measures**
 
-1. Edit `/etc/ceph/ceph.conf` on every node:
+Review the installed Ceph versions and configuration:
 
-   ```ini
-   [global]
-   auth_client_required = cephx    # require cephx auth for client connections
-   auth_cluster_required = cephx   # require cephx auth for daemon-to-daemon (cluster) traffic
-   auth_service_required = cephx   # require cephx auth for service endpoints (daemons/mon/mgr/osd)
-   ms_bind_msgr2 = true            # bind messenger v2 (required for 'secure' modes)
-   ms_encrypt = true               # enable wire-encryption
-   ms_cluster_mode = secure        # require encryption on cluster network
-   ms_service_mode = secure        # all daemon service endpoints
-   ms_client_mode = secure         # require encryption on client network
-   ms_mon_client_mode = secure     # require encryption for MON client connections
-   ms_mon_cluster_mode = secure    # require encryption within MON cluster
-   ms_mon_service_mode = secure    # require encryption for MON service endpoints
-   ```
+```bash
+ceph versions
+ceph config dump
+ceph mon dump
+ceph health detail
+```
 
-2. Restart daemons:
-   `systemctl restart ceph.target`
+Verify that all required Ceph daemons and storage clients
+support Messenger v2 secure mode.
+
+Review the following configuration options:
+
+| Option | Purpose |
+| --- | --- |
+| `ms_cluster_mode` | Communication between Ceph daemons |
+| `ms_service_mode` | Accepted client connection modes |
+| `ms_client_mode` | Client connection-mode preferences |
+| `ms_mon_cluster_mode` | Communication between monitors |
+| `ms_mon_service_mode` | Accepted monitor connection modes |
+| `ms_mon_client_mode` | Client-to-monitor connection modes |
+
+Where secure-only operation is required, the intended target
+configuration for compatible userspace components is:
+
+```ini
+[global]
+ms_cluster_mode = secure
+ms_service_mode = secure
+ms_client_mode = secure
+ms_mon_cluster_mode = secure
+ms_mon_service_mode = secure
+ms_mon_client_mode = secure
+```
+
+> [!IMPORTANT]
+> The example represents an intended security policy,
+> not a universally safe migration procedure.
+>
+> The Messenger v2 mode settings do not independently
+> prevent Messenger v1 communication.
+
+- Review Messenger v1 availability and prevent unencrypted
+  fallback where encryption is mandatory.
+- Account for the Proxmox-managed configuration stored in
+  `/etc/pve/ceph.conf`.
+- Use the Ceph monitor configuration database or supported
+  configuration mechanisms as appropriate.
+- Validate compatibility with all required clients.
+
+Account for:
+
+- Ceph monitors and managers.
+- OSDs and metadata servers.
+- Userspace RBD clients.
+- Kernel RBD clients.
+- CephFS clients.
+- External storage clients.
+
+Kernel clients may require separate Messenger mode configuration.
+
+Apply changes through a controlled rolling maintenance procedure.
+
+> [!CAUTION]
+> Restricting Messenger connection modes may prevent incompatible
+> clients and daemons from connecting.
+>
+> Do not restart all Ceph services simultaneously.
+>
+> Validate cluster health and storage availability between
+> maintenance steps.
+
+Verification:
+
+- Verify cluster health.
+- Verify connectivity from every required storage client.
+- Verify actual negotiated Messenger connection modes.
+- Verify that unencrypted fallback is rejected where required.
+- Benchmark storage performance.
+
+> [!WARNING]
+> The complete encryption rollout must be validated for the
+> specific Ceph release and client architecture before
+> production use.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 3.6 Secure Live Migration
+
+**Level 1**
+
+**Description**\
+Protects virtual machine memory and other migration data
+transferred between Proxmox VE cluster nodes.
+
+**Measures**
+
+- Retain secure migration as the default migration type.
+- Use a dedicated migration network where practical.
+- Restrict migration traffic to authorized cluster members.
+- Preserve required cluster SSH authentication and forwarding.
+- Review migration transport behavior for each configured
+  storage backend.
+- Permit insecure migration only where equivalent transport
+  protection exists and the exception is documented.
+
+Verification:
+
+- Review the configured datacenter migration settings.
+- Perform a controlled live migration.
+- Verify the intended migration network and secure transport.
+- Verify that unauthorized systems cannot access migration services.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 3.7 Enforce CephX Authentication and Least Privilege
+
+**Level 1**
+
+**Description**\
+Restricts Ceph access using authenticated identities and
+appropriately scoped capabilities.
+
+**Measures**
+
+- Retain CephX authentication for client, cluster,
+  and service communication.
+- Use dedicated identities for external Ceph clients.
+- Restrict client capabilities to required pools and namespaces.
+- Avoid distributing unrestricted Ceph administrative keyrings.
+- Protect keyring files against unauthorized access.
+- Restrict Ceph dashboard and management interfaces.
+- Revoke credentials belonging to decommissioned clients.
+- Preserve product-managed credentials required by Proxmox.
+
+> [!NOTE]
+> CephX authentication does not independently provide
+> confidentiality for all Ceph network traffic.
+>
+> Use Messenger v2 secure mode where transport encryption
+> is required.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+##### 3.8 Protect Cluster Quorum and HA Fencing
+
+**Level 1**
+
+**Description**\
+Preserves cluster consistency and reduces the risk of conflicting
+access to shared resources during node or network failures.
+
+**Measures**
+
+- Design the cluster with an appropriate voting configuration.
+- Use an independently placed QDevice where appropriate.
+- Monitor cluster quorum and Corosync connectivity.
+- Preserve supported HA watchdog and fencing functionality.
+- Use supported maintenance procedures when restarting
+  or decommissioning cluster nodes.
+- Do not routinely override expected votes to force quorum.
+- Verify that removed nodes cannot continue accessing
+  protected shared storage or cluster resources.
+
+Verification:
+
+- Verify cluster quorum and voting configuration.
+- Verify HA and watchdog status.
+- Perform controlled failure and recovery tests.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1460,22 +3150,44 @@ Encrypts client<->OSD and OSD<->OSD traffic using Ceph Messenger “secure” mo
 **Level 1**
 
 **Description**\
-Guarantees data resilience by keeping **three** copies of every critical backup stored on **two** different media or storage tiers,
-with at least **one** copy stored off-site or offline.
-This mitigates single-point failures, ransomware, and site-wide disasters.
+Reduces the risk of data loss by maintaining multiple
+independent and recoverable copies of critical data.
 
 **Measures**
 
-1. Maintain three copies:
-   - 1 × production data
-   - 2 × independent backups
-2. Use two distinct storage types (e.g., local ZFS + Proxmox Backup Server, NFS share + LTO tape, or Ceph RBD + S3 object storage).
-3. Keep one copy off-site or offline (remote datacenter, immutable object-store bucket with versioning, or vaulted storage).
+Implement the 3-2-1 backup strategy:
+
+- Maintain at least three copies of critical data:
+   - One production copy.
+   - Two independent backup copies.
+- Use at least two different storage types.
+- Maintain at least one offsite backup copy.
+- Separate administrative credentials between production
+  and backup infrastructure.
+- Define recovery requirements and perform regular restore tests.
+- Monitor backup failures and missing recovery points.
+
+> [!NOTE]
+> An offsite backup is not necessarily offline or immutable.
+>
+> Object versioning, replication, and protected snapshots
+> do not automatically provide immutability.
+>
+> A backup strategy reduces risk but does not guarantee
+> successful recovery.
+
+For enhanced protection, extend the strategy to 3-2-1-1-0:
+
+- Maintain at least one offline or immutable recovery copy.
+- Resolve backup integrity errors and validate practical
+  recoverability through regular restore testing.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1486,149 +3198,315 @@ This mitigates single-point failures, ransomware, and site-wide disasters.
 **Level 1**
 
 **Description**\
-Backs up the entire Proxmox VE host configuration, cluster files, networking, storage maps and custom scripts to a Proxmox Backup Server (PBS), so you can rebuild a node from bare metal without relying on VM/CT snapshots.
+Preserves configuration and inventory information required
+to reconstruct a Proxmox VE host following hardware failure,
+corruption, or accidental configuration changes.
+
+Host configuration backups supplement VM and CT backups.
+They do not automatically provide a complete bare-metal
+recovery image.
 
 **Measures**
 
-1. **Verify the client is present** (it ships with PVE 9, but older hosts may lack it):
+1. Verify that the Proxmox Backup Client is installed:
 
    ```bash
-   apt update && apt install proxmox-backup-client -y
+   proxmox-backup-client version
    ```
 
-2. Store credentials in a root read-only file:
+   If required:
 
    ```bash
-   # Create an API token with Datastore.Backup privilege only
-   # Token name: hostbackup@pbs
-   echo 'PBS_REPOSITORY="<<hostbackup@pbs@backup.example.com:datastore>>"
-   PBS_PASSWORD=<<API_TOKEN>>
-   PBS_FINGERPRINT=<<PBS_FINGERPRINT>>' > /root/.pbs-cred
-   chmod 600 /root/.pbs-cred
+   apt update
+   apt install proxmox-backup-client
    ```
 
-3. Automate with systemd **daily**
-   - `/etc/systemd/system/pbc-host-backup.service`:
+2. Create a dedicated PBS service identity and API token
+   with `DatastoreBackup` permissions.
 
-      ```ini
-      [Unit]
-      Description=Host-config backup to PBS
-      Wants=network-online.target
-      After=network-online.target
-      [Service]
-      Type=oneshot
-      EnvironmentFile=/root/.pbs-cred
-      ExecStart=/usr/bin/proxmox-backup-client backup \
-                root.pxar:/ \
-                etc.pxar:/etc \
-                --include-dev /boot \
-      Nice=10
-      IOSchedulingClass=best-effort
-      IOSchedulingPriority=7
-      ```
+   Assign the required permissions to both the PBS user
+   and API token.
 
-   - `/etc/systemd/system/pbc-host-backup.timer`:
+   Use a dedicated datastore or namespace for host configuration
+   backups where appropriate.
 
-      ```ini
-      [Unit]
-      Description=Daily host-config backups
-      [Timer]
-      # Run every day at 06:00 local
-      OnCalendar=*-*-* 06:00:00
-      Persistent=true
-      RandomizedDelaySec=300
-      [Install]
-      WantedBy=timers.target
-      ```
+3. Create a protected directory for backup configuration
+   and credentials:
 
-   - `systemctl daemon-reload && systemctl enable --now pbc-host-backup.timer`
+   ```bash
+   install -d -o root -g root -m 0700 <</etc/backup>>
+   ```
 
-4. Verify restores **quarterly**: `proxmox-backup-client restore pveconf.pxar /tmp/pve-restore --verify`
+   Create the following credential file if it does not already exist:
+
+   ```bash
+   umask 077
+   test -e <</etc/backup/token>> || touch <</etc/backup/token>>
+   chmod 600 <</etc/backup/token>>
+   ```
+
+   Store the API token secret in `<</etc/backup/token>>`
+   using a secure administrative procedure.
+
+4. Create `<</etc/backup/client.env>>`:
+
+   ```ini
+   PBS_REPOSITORY=<<hostbackup@pbs!pve01@backup.example.com:host-configs>>
+   PBS_PASSWORD_FILE=<</etc/backup/token>>
+   ```
+
+   Where CA-based certificate validation is unavailable,
+   additionally configure the independently verified
+   certificate fingerprint:
+
+   ```ini
+   PBS_FINGERPRINT=<<PBS_FINGERPRINT>>
+   ```
+
+   Restrict access:
+
+   ```bash
+   chown root:root <</etc/backup/client.env>>
+   chmod 600 <</etc/backup/client.env>>
+   ```
+
+5. Configure client-side encryption as described in
+   [4.2.2 Encrypt Host Configuration Backups](#422-encrypt-host-configuration-backups).
+
+6. Create `/usr/local/sbin/pbs-host-backup`:
+
+   ```bash
+   #!/usr/bin/env bash
+   set -euo pipefail
+
+   umask 077
+
+   inventory_dir=/var/lib/backup/inventory
+
+   install -d -m 0700 "$inventory_dir"
+
+   pveversion -v > "$inventory_dir/pveversion.txt"
+   dpkg-query -W > "$inventory_dir/packages.txt"
+   lsblk -f > "$inventory_dir/storage.txt"
+   findmnt > "$inventory_dir/mounts.txt"
+   ip address > "$inventory_dir/ip-addresses.txt"
+   ip route > "$inventory_dir/ip-routes.txt"
+   ip -6 route > "$inventory_dir/ip6-routes.txt"
+
+   if ! mountpoint -q /etc/pve; then
+       echo "ERROR: pmxcfs is not mounted" >&2
+       exit 1
+   fi
+
+   proxmox-backup-client backup \
+       etc.pxar:/etc \
+       pve-config.pxar:/etc/pve \
+       inventory.pxar:"$inventory_dir" \
+       --crypt-mode encrypt \
+       --keyfile /root/.pbs-enc-key.json
+   ```
+
+   Restrict script permissions:
+
+   ```bash
+   chown root:root /usr/local/sbin/pbs-host-backup
+   chmod 700 /usr/local/sbin/pbs-host-backup
+   ```
+
+7. Create `/etc/systemd/system/pbs-host-backup.service`:
+
+   ```ini
+   [Unit]
+   Description=Proxmox VE Host Configuration Backup
+   Wants=network-online.target
+   After=network-online.target pve-cluster.service
+   Requires=pve-cluster.service
+
+   [Service]
+   Type=oneshot
+   User=root
+   UMask=0077
+   EnvironmentFile=<</etc/backup/client.env>>
+   ExecStart=/usr/local/sbin/pbs-host-backup
+   Nice=10
+   IOSchedulingClass=best-effort
+   IOSchedulingPriority=7
+   ```
+
+8. Create `/etc/systemd/system/pbs-host-backup.timer`:
+
+   ```ini
+   [Unit]
+   Description=Daily Proxmox VE Host Configuration Backup
+
+   [Timer]
+   OnCalendar=*-*-* 06:00:00
+   Persistent=true
+   RandomizedDelaySec=300
+
+   [Install]
+   WantedBy=timers.target
+   ```
+
+9. Validate the systemd configuration:
+
+   ```bash
+   systemd-analyze verify \
+       /etc/systemd/system/pbs-host-backup.service \
+       /etc/systemd/system/pbs-host-backup.timer
+   ```
+
+10. Test the backup manually:
+
+    ```bash
+    systemctl daemon-reload
+    systemctl start pbs-host-backup.service
+    journalctl -u pbs-host-backup.service
+    ```
+
+11. Enable the timer following a successful backup and restore test:
+
+    ```bash
+    systemctl enable --now pbs-host-backup.timer
+    systemctl list-timers pbs-host-backup.timer
+    ```
+
+12. Configure monitoring for backup service failures and backup age.
+
+Additional Recovery Requirements:
+
+Depending on the deployment, maintain additional recovery
+information for:
+
+- Boot partitions and EFI System Partitions.
+- Storage pool configuration.
+- Custom scripts and automation.
+- Root SSH configuration and required keys.
+- Encryption recovery credentials.
+- The pmxcfs configuration database.
+
+Where database-level recovery is required, maintain a
+consistent and independently tested backup of:
+
+`/var/lib/pve-cluster/config.db`
+
+> [!IMPORTANT]
+> `/etc/pve` is a separate FUSE-based filesystem.
+> Backing up `/etc` alone does not guarantee that its
+> contents are included.
+>
+> Do not blindly copy a live cluster database or restore
+> it into an active cluster.
+
+> [!CAUTION]
+> Host configuration backups contain highly sensitive
+> information, including private keys and stored credentials.
+>
+> Encrypt the archives and restrict access.
+>
+> Do not indiscriminately archive mounted datastores,
+> guest disks, or the complete root filesystem.
+
+Verification:
+
+- Verify the existence of the expected backup archives.
+- Verify successful client-side encryption.
+- Restore representative configuration files.
+- Verify that independently stored recovery credentials
+  are sufficient to access the backups.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
 ##### 4.2.2 Encrypt Host Configuration Backups
 
-**Level 2**
+**Level 1**
 
 **Description**\
-Encrypts the host-configuration archives **before** they leave the PVE Node.
-Even if the transport or remote PBS is compromised, backup contents remain confidential.
-**Warning:** losing the encryption key makes the backups **unrecoverable**.
+Protects sensitive host configuration data using client-side
+encryption before it is transferred to the backup server.
 
 **Measures**
 
-1. Create a client encryption key (root-only):
+1. Create a client-side encryption key:
 
    ```bash
+   umask 077
    proxmox-backup-client key create /root/.pbs-enc-key.json --kdf scrypt
    chmod 600 /root/.pbs-enc-key.json
    ```
 
-   - When prompted, enter a strong passphrase for the key.
-   - Store an **offline** copy of the key (Vault/HSM or encrypted offline media).
+   Enter a strong encryption passphrase when prompted.
 
-2. Add key to the `.pbs-cred` file:
+2. Create a restricted passphrase file if it does not already exist:
 
    ```bash
-   echo 'PBS_ENCRYPTION_KEY_FILE=/root/.pbs-enc-key.json
-   PBS_ENCRYPTION_PASSWORD=<<ENC-KEY-PASSWORD>>' >> /root/.pbs-cred
-   chmod 600 /root/.pbs-cred
+   umask 077
+   test -e <</etc/backup/encryption-password>> || \
+     touch <</etc/backup/encryption-password>>
+
+   chmod 600 <</etc/backup/encryption-password>>
    ```
 
-3. Enable encryption in the systemd job:
-   - Append the following arguments to the existing `ExecStart=` line in `/etc/systemd/system/pbc-host-backup.service`:
+   Store the encryption passphrase using a secure
+   administrative procedure.
 
-      ```ini
-      # config of 4.2.1
-          --crypt-mode encrypt \
-          --keyfile ${PBS_ENCRYPTION_KEY_FILE}
-      ```
+3. Add the following setting to `<</etc/backup/client.env>>`:
 
-   - Example:
+   ```ini
+   PBS_ENCRYPTION_PASSWORD_FILE=<</etc/backup/encryption-password>>
+   ```
 
-      ```ini
-      [Unit]
-      Description=Host-config backup to PBS
-      Wants=network-online.target
-      After=network-online.target
-      [Service]
-      Type=oneshot
-      EnvironmentFile=/root/.pbs-cred
-      ExecStart=/usr/bin/proxmox-backup-client backup \
-                root.pxar:/ \
-                etc.pxar:/etc \
-                --include-dev /boot \
-                --crypt-mode encrypt \
-                --keyfile ${PBS_ENCRYPTION_KEY_FILE}
-      Nice=10
-      IOSchedulingClass=best-effort
-      IOSchedulingPriority=7
-      ```
+4. Ensure the backup command explicitly references
+   the encryption key:
 
-   - Then reload units:
+   ```bash
+   --crypt-mode encrypt \
+   --keyfile /root/.pbs-enc-key.json
+   ```
 
-      ```bash
-      systemctl daemon-reload
-      systemctl restart pbc-host-backup.timer
-      ```
+5. Maintain independently recoverable copies of:
 
-4. Verify encryption on the server:
-   - In the PBS UI or via CLI, confirm the backup shows as encrypted.
+   - The encryption key.
+   - The encryption passphrase.
+   - Backup repository information.
+   - Authorized restore credentials.
+
+6. Evaluate the supported master-key recovery mechanism
+   where appropriate.
+
+Verification:
+
+- Verify that new backup snapshots are encrypted.
+- Restore an encrypted configuration archive.
+- Verify recovery using independently stored key material.
+
+> [!CAUTION]
+> Loss of the required encryption key and passphrase may
+> make encrypted backups unrecoverable.
+>
+> Do not store recovery credentials exclusively inside the
+> encrypted backups.
 
 > [!NOTE]
-> Key management is critical: escrow a copy, document recovery, and restrict file permissions (600, root-owned).
-> Rotate keys on a planned schedule; re-encrypt old backups only if policy requires.
+> Generating a new encryption key does not automatically
+> re-encrypt historical backups.
+>
+> Retain the keys required to recover existing backup
+> snapshots until those snapshots expire.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1637,16 +3515,34 @@ Even if the transport or remote PBS is compromised, backup contents remain confi
 **Level 1**
 
 **Description**\
-Ensures fresh backups exist without relying on human action.
+Ensures that required virtual machines and containers are
+backed up according to defined recovery requirements.
 
 **Measures**
 
-- Create a **daily** schedule to backup VMs/CTs to PBS.
+- Configure scheduled backup jobs for all required guests.
+- Define backup frequency according to the required
+  Recovery Point Objective (RPO).
+- Verify guest inclusion in backup jobs.
+- Review virtual disks excluded from VM backups.
+- Review container bind mounts and excluded mount points.
+- Protect externally stored application data independently.
+- Use application-consistent backup procedures where required.
+- Monitor failed, skipped, and overdue backup jobs.
+
+Verification:
+
+- Compare guest inventory against backup coverage.
+- Verify that required guests have recent successful backups.
+- Review excluded guest storage and documented exceptions.
+- Perform representative restore tests.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1661,11 +3557,36 @@ Protects backups stored off-site or in object storage from unauthorized access.
 
 - Use PBS client-side encryption (`Datacenter --> Storage` PBS options **Encryption**).
 - Store an **offline** copy of the key (Vault/HSM or encrypted offline media).
+- Protect backup transport using authenticated TLS.
+- Encrypt physical backup storage where required.
+- Maintain independent encryption-key recovery procedures.
+- Retain historical encryption keys for as long as
+  corresponding backups remain available.
+
+> [!NOTE]
+> Transport encryption, datastore encryption, and client-side
+> encryption address different security threats.
+>
+> Datastore encryption protects physical storage but does
+> not independently prevent a compromised running PBS
+> server from accessing backup contents.
+>
+> PBS client-side encryption provides additional confidentiality
+> when the encryption keys remain protected independently
+> of the backup server.
+
+Verification:
+
+- Verify that the intended backup encryption is active.
+- Perform an encrypted guest restore.
+- Verify independently stored encryption recovery credentials.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1674,16 +3595,36 @@ Protects backups stored off-site or in object storage from unauthorized access.
 **Level 1**
 
 **Description**\
-Triggers an immediate alert whenever a backup job fails to ensure missing restore points are noticed before the next verification cycle.
+Ensures that unsuccessful and missing backup operations
+are detected before recovery points are required.
 
 **Measures**
 
-- `Datacenter --> Backup` for every Backup set **Send email** to **On failure only** (or **Always** if you prefer positive confirmation).
+- Configure notification targets using the Proxmox
+  notification framework.
+- Configure notification matchers for backup failures
+  and other relevant backup events.
+- Use the notification-system mode for applicable backup jobs.
+- Use an independently available notification destination.
+- Monitor the age of the latest successful backup for
+  every required workload.
+- Monitor failures of custom host configuration backup services.
+- Escalate unresolved backup failures according to the
+  documented incident-response process.
+
+Verification:
+
+- Test the configured notification target.
+- Generate a controlled backup failure in a test environment.
+- Verify delivery of an actionable notification.
+- Verify detection of missing or overdue backups.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1692,17 +3633,75 @@ Triggers an immediate alert whenever a backup job fails to ensure missing restor
 **Level 1**
 
 **Description**\
-Validates that backups are usable in an outage.
+Validates the availability, integrity, and practical
+recoverability of backup data.
 
 **Measures**
 
-- Quarterly restore drill to isolated test VLAN.
-- Record Recovery Time Objective (RTO) and Recovery Point Objective (RPO).
+- Define Recovery Point Objectives (RPO) and Recovery
+  Time Objectives (RTO).
+- Perform recovery exercises at regular intervals and
+  following significant infrastructure changes.
+- Use isolated recovery networks to prevent conflicts
+  with production systems.
+
+Test recovery of applicable resources:
+
+- Individual files.
+- Complete virtual machines.
+- Complete containers.
+- Host configuration.
+- Failed standalone hosts.
+- Failed cluster members.
+- PBS configuration and datastore access.
+- Encrypted backups using independently stored keys.
+- Offsite and offline backup copies.
+
+For host configuration restoration, identify the available
+snapshots using the appropriate repository and restore credentials:
+
+```bash
+proxmox-backup-client snapshot list
+```
+
+Restore the required archive to an isolated directory:
+
+```bash
+proxmox-backup-client restore \
+  <<host/pve01/2026-12-08T06:00:00Z>> \
+  pve-config.pxar \
+  /tmp/pve-restore \
+  --keyfile /root/.pbs-enc-key.json
+```
+
+Replace the example snapshot with an actual available
+snapshot identifier.
+
+> [!CAUTION]
+> Do not blindly restore `/etc/pve`, cluster databases,
+> or authentication configuration into an active cluster.
+>
+> Standalone host recovery and clustered node recovery
+> require different procedures.
+
+Verification:
+
+Document:
+
+- Selected recovery point.
+- Actual recovery duration.
+- Recovered functionality.
+- Data integrity results.
+- Identified dependencies.
+- Deviations from recovery objectives.
+- Required corrective actions.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1715,18 +3714,64 @@ Validates that backups are usable in an outage.
 **Level 1**
 
 **Description**\
-Provides tamper-evident storage and allows for correlation of security events.
+Provides independent log retention and supports correlation
+of security-relevant events across infrastructure components.
 
 **Measures**
 
-In **addition** to *CIS Debian 13 Benchmark § 6.1*, forward:
+In addition to the applicable CIS Debian 13 logging controls:
 
-- `/var/log/pve*`
+- Forward operating system and application logs to an
+  independent centralized logging system.
+- Use authenticated and encrypted log transport where supported.
+- Restrict access to stored log data.
+- Configure local buffering for temporary logging-server outages.
+- Monitor log-forwarding failures.
+- Configure retention according to security and operational requirements.
+- Maintain accurate time synchronization.
+
+Collect relevant events from:
+
+- Systemd journal.
+- SSH and operating system authentication.
+- Sudo and privileged access.
+- Auditd.
+- GUI and API access.
+- Firewall services.
+- Package installation and updates.
+- Backup and recovery operations.
+
+Additionally collect relevant Proxmox VE events from:
+
+- `/var/log/pveproxy/access.log`.
+- pveproxy.
+- pvedaemon.
+- pve-cluster.
+- Corosync.
+- HA services.
+- Ceph services.
+- Guest management and migration tasks.
+
+> [!NOTE]
+> Centralized logging alone does not provide tamper-evident
+> or immutable log storage.
+>
+> Additional access restrictions and retention protections
+> are required where log integrity is a security requirement.
+
+Verification:
+
+- Generate representative administrative and authentication events.
+- Verify delivery to the centralized logging system.
+- Verify accurate source identification and timestamps.
+- Verify detection of interrupted log forwarding.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1735,27 +3780,74 @@ In **addition** to *CIS Debian 13 Benchmark § 6.1*, forward:
 **Level 2**
 
 **Description**\
-Tracks configuration changes in the distributed PVE filesystem.
+Supports investigation of unauthorized or unexpected
+modifications to Proxmox VE configuration.
 
 **Measures**
 
-- Create a **persistent** audit rule file:
+Create applicable persistent audit rules in:
 
-  `/etc/audit/rules.d/90-pve.rules`
-  ```ini
-  -w /etc/pve -p wa -k pve-config
-  ```
+`/etc/audit/rules.d/90-pve.rules`
 
-- Load rules and verify:
-   - `augenrules --load`, rebuild /etc/audit/audit.rules from rules.d
-   - `systemctl restart auditd`, **alternative** reload if augenrules isn’t present
-   - `auditctl -l | grep pve-config`, should list the /etc/pve watch
-   - `ausearch -k pve-config`, view matching audit events
+```text
+-w /etc/pve -p wa -k pve-config
+-w /etc/default/pveproxy -p wa -k pve-proxy
+-w /etc/network -p wa -k network-config
+-w /etc/ssh -p wa -k ssh-config
+```
+
+Only configure watches for existing and applicable paths.
+
+Load the audit configuration:
+
+```bash
+augenrules --load
+```
+
+Review active audit rules:
+
+```bash
+auditctl -l
+```
+
+Review matching events:
+
+```bash
+ausearch -k pve-config
+```
+
+> [!IMPORTANT]
+> `/etc/pve` is a distributed FUSE-based filesystem.
+>
+> Validate whether audit rules capture the expected local
+> and remote configuration changes.
+>
+> Do not assume that a filesystem watch on one cluster node
+> records every configuration change performed through
+> another node.
+
+> [!NOTE]
+> Immutable audit configurations may require a reboot
+> before modified rules can be applied.
+
+Verification:
+
+Perform controlled configuration changes through:
+
+- The local command line.
+- The web interface.
+- The API.
+- Another cluster node.
+
+Verify whether the expected actor and configuration change
+can be identified through audit and application logs.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1766,21 +3858,41 @@ Tracks configuration changes in the distributed PVE filesystem.
 **Level 1**
 
 **Description**\
-Detects capacity issues before they become outages.
+Provides independent monitoring of infrastructure availability,
+capacity, and security-relevant operating conditions.
 
 **Measures**
 
-- Example:
-   - Export to Prometheus with `pve_exporter`.
-   - Dashboards in Grafana.
+- Use an appropriate centralized monitoring solution.
+- Prefer supported APIs and native metric integrations.
+- Use dedicated monitoring identities.
+- Restrict monitoring API tokens to the minimum required
+  read-only permissions.
+- Use authenticated and encrypted monitoring connections.
+- Avoid installing unnecessary exporters or additional
+  services directly on virtualization and backup hosts.
+- Monitor the availability of the monitoring infrastructure.
 
-> [!NOTE]
-> Or another **appropriate** monitoring solution.
+Suitable monitoring solutions may include:
+
+- Zabbix.
+- Prometheus and appropriate product-specific exporters.
+- Grafana.
+- Other equivalent monitoring platforms.
+
+Verification:
+
+- Verify successful collection of required metrics.
+- Verify that monitoring credentials cannot perform
+  unauthorized configuration changes.
+- Verify detection of interrupted metric collection.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1789,21 +3901,61 @@ Detects capacity issues before they become outages.
 **Level 1**
 
 **Description**\
-Turns raw metrics into actionable alerts.
+Detects security-relevant events and operating conditions
+that may compromise infrastructure availability, integrity,
+or recoverability.
 
 **Measures**
 
-Create alerts **at least** for:
+Configure alerts for applicable events:
 
-- CPU > 80 %
-- Disk > 80 %
-- RAM > 80 %
-- Ceph health **is not** `HEALTH_OK`
+| Event | PVE | PBS |
+| --- | --- | --- |
+| Repeated authentication failures | Yes | Yes |
+| Emergency administrative access | Yes | Yes |
+| Administrative account changes | Yes | Yes |
+| ACL modifications | Yes | Yes |
+| API token modifications | Yes | Yes |
+| API token expiration | Yes | Yes |
+| Firewall configuration changes | Yes | Yes |
+| Unexpected repository changes | Yes | Yes |
+| Available security updates | Yes | Yes |
+| Outdated running kernel | Yes | Yes |
+| Certificate expiration | Yes | Yes |
+| Logging interruptions | Yes | Yes |
+| Time synchronization failures | Yes | Yes |
+| Secure Boot status changes | Yes | Yes |
+| Resource exhaustion | Yes | Yes |
+| Storage hardware degradation | Yes | Yes |
+| Cluster quorum loss | Yes | N/A |
+| Corosync link failure | Yes | N/A |
+| Ceph health degradation | Yes | N/A |
+| Failed or overdue backups | Yes | Yes |
+| Failed verification | N/A | Yes |
+| Unexpected backup deletion | N/A | Yes |
+| Failed garbage collection | N/A | Yes |
+| Missing datastore mounts | N/A | Yes |
+| Failed remote synchronization | N/A | Yes |
+
+Define resource thresholds according to workload, storage
+architecture, and expected operating conditions.
+
+Monitor missing expected events in addition to explicit
+failure events.
+
+Verification:
+
+- Generate representative test events.
+- Verify alert delivery.
+- Verify escalation procedures for unresolved critical alerts.
+- Review alert thresholds and false-positive rates regularly.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1814,16 +3966,32 @@ Create alerts **at least** for:
 **Level 2**
 
 **Description**\
-Objective measurement of compliance drift over time.
+Identifies deviations from the approved security baseline
+and supports ongoing compliance assessment.
 
 **Measures**
 
-- Run OpenSCAP or other quarterly **and** after major upgrades.
+- Maintain an approved system configuration baseline.
+- Perform regular configuration and security compliance audits.
+- Use appropriate assessment tools supporting the installed
+  operating system and product versions.
+- Include Proxmox-specific controls not covered by generic
+  Debian assessment tools.
+- Review security exceptions and accepted residual risks.
+- Repeat assessments after significant infrastructure changes.
+- Investigate unexpected configuration drift.
+- Store assessment results independently of the assessed host.
+
+> [!NOTE]
+> A generic Debian compliance scan does not demonstrate
+> compliance with all Proxmox-specific security controls.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1832,11 +4000,27 @@ Objective measurement of compliance drift over time.
 **Level 2**
 
 **Description**\
-Detects known rootkits in userland and kernel space.
+Provides supplementary detection of known compromise indicators
+and unexpected system modifications.
 
 **Measures**
 
-- `apt install rkhunter` and add to `cron.daily`.
+- Evaluate appropriate compromise-detection tools.
+- Use rkhunter or equivalent tools where appropriate.
+- Establish a known-good baseline before enabling integrity monitoring.
+- Configure regular security checks.
+- Review detection results and investigate unexpected findings.
+- Maintain independent incident-response and recovery procedures.
+
+See [6.3.3 Implement File Integrity Monitoring](#633-implement-file-integrity-monitoring)
+for additional integrity monitoring requirements.
+
+> [!IMPORTANT]
+> A clean rootkit scan does not establish that a system
+> is uncompromised.
+>
+> Detection tools running on a potentially compromised host
+> cannot provide an independent guarantee of system integrity.
 
 > [!WARNING]
 > Controls have **not** yet been validated. Test thoroughly.
@@ -1845,6 +4029,8 @@ Detects known rootkits in userland and kernel space.
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1853,16 +4039,1329 @@ Detects known rootkits in userland and kernel space.
 **Level 1**
 
 **Description**\
-Maintains institutional knowledge and supports audits.
+Maintains institutional knowledge and supports security
+operations, recovery, and compliance assessments.
 
 **Measures**
 
-- Update network diagrams, inventory, and change logs after ***every** significant change.
+- Update network diagrams, inventory, and change logs
+  after every significant change.
+- Document security control ownership.
+- Document approved security exceptions and compensating controls.
+- Record tested product and package versions.
+- Maintain recovery and emergency-access procedures.
+- Define recurring security review intervals.
+- Store critical documentation independently of the
+  protected infrastructure.
+- Protect documentation containing sensitive configuration
+  and infrastructure information.
 
 **Execution Status**
 
 - [ ] YES - Control implemented
 - [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+### 6 Operational Security
+
+#### 6.1 Vulnerability and Patch Management
+
+##### 6.1.1 Maintain Supported Product Versions
+
+**Level 1**
+
+**Description**\
+Ensures that the operating system and Proxmox platform remain
+eligible for vendor security updates.
+
+**Measures**
+
+- Use supported Proxmox and Debian releases.
+- Monitor product end-of-life announcements.
+- Plan major-version upgrades before vendor support ends.
+- Review compatibility and recovery requirements before upgrading.
+- Document temporary exceptions and migration deadlines.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.1.2 Secure APT Repository Configuration
+
+**Level 1**
+
+**Description**\
+Reduces software supply-chain risks by restricting package
+installation to approved and authenticated repositories.
+
+**Measures**
+
+- Use official Debian and Proxmox package repositories.
+- Use repository configurations matching the installed release.
+- Verify repository signing keys and trust configuration.
+- Use repository-specific signing keys where supported.
+- Avoid repositories configured with `trusted=yes`.
+- Do not disable package signature verification.
+- Review third-party repositories and remove unnecessary entries.
+- Monitor unexpected repository configuration changes.
+- Review package origin and priority before installing updates.
+
+Verification:
+
+```bash
+apt update
+apt-cache policy
+```
+
+Review the configured repository files and investigate
+signature or repository-validation failures.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.1.3 Monitor Security Advisories
+
+**Level 1**
+
+**Description**\
+Identifies applicable vulnerabilities affecting installed
+Proxmox and Debian packages.
+
+**Measures**
+
+- Monitor official Proxmox Security Advisories (PSAs).
+- Monitor Debian security advisories.
+- Maintain an inventory of installed package versions.
+- Compare installed package versions against documented fixed versions.
+- Account for Debian and Proxmox package backports.
+- Monitor the running kernel separately from installed kernel packages.
+- Define remediation deadlines according to vulnerability severity
+  and actual exposure.
+- Document vulnerabilities for which applicability cannot be determined.
+
+For Debian package comparisons, use:
+
+```bash
+dpkg --compare-versions "$installed" lt "$fixed"
+```
+
+Where `installed` and `fixed` contain complete package versions.
+
+For Proxmox VE inventory:
+
+```bash
+pveversion -v
+uname -r
+```
+
+For Proxmox Backup Server inventory:
+
+```bash
+proxmox-backup-manager versions
+uname -r
+```
+
+> [!NOTE]
+> Upstream software version numbers alone may not accurately
+> identify vulnerabilities in distribution-maintained packages.
+>
+> Consult the applicable vendor advisory and fixed package version.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.1.4 Verify CPU Vulnerability Mitigations
+
+**Level 1**
+
+**Description**\
+Verifies that relevant processor and kernel security mitigations
+are active.
+
+**Measures**
+
+Review the CPU vulnerability status:
+
+```bash
+grep . /sys/devices/system/cpu/vulnerabilities/*
+```
+
+Review the running kernel configuration:
+
+```bash
+uname -r
+cat /proc/cmdline
+```
+
+- Install applicable CPU microcode and kernel security updates.
+- Do not disable security mitigations without documented justification.
+- Review simultaneous multithreading risks for mixed-trust workloads.
+- Apply additional mitigations according to the hardware,
+  workload isolation requirements, and threat model.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 6.2 Infrastructure Access Protection
+
+##### 6.2.1 Restrict Management Interface Exposure
+
+**Level 1**
+
+**Description**\
+Reduces exposure of privileged management interfaces.
+
+**Measures**
+
+- Do not expose Proxmox administrative interfaces directly
+  to the public Internet.
+- Require authorized management networks, VPN access, or
+  an appropriately secured access gateway.
+- Restrict management traffic using firewalls and ACLs.
+- Use MFA for interactive administrative access.
+- Monitor administrative access from unexpected sources.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.2.2 Restrict Unnecessary Outgoing Traffic
+
+**Level 2**
+
+**Description**\
+Reduces unauthorized outbound communication and limits
+the impact of compromised infrastructure components.
+
+**Measures**
+
+- Identify required outbound communication.
+- Permit approved DNS, NTP, package repositories, certificate
+  services, storage, backup, monitoring, and notification destinations.
+- Restrict unnecessary outbound access.
+- Account for dynamic service endpoints and legitimate dependencies.
+- Apply equivalent IPv4 and IPv6 restrictions.
+- Monitor unexpected outbound connections.
+
+> [!CAUTION]
+> Configure required outbound communication before
+> enabling restrictive outgoing firewall policies.
+>
+> Maintain independent administrative access and
+> a documented rollback procedure.
+
+Verification:
+
+- Verify package repository access.
+- Verify DNS and time synchronization.
+- Verify certificate renewal.
+- Verify monitoring and notification delivery.
+- Verify backup and storage connectivity.
+- Verify that unauthorized outbound communication is blocked.
+- Verify Cluster operations and migration
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.2.3 Secure IPv6 Communication
+
+**Level 1**
+
+**Description**\
+Prevents IPv6 connectivity from bypassing the intended
+network security policy.
+
+**Measures**
+
+- Inventory enabled IPv6 interfaces and addresses.
+- Apply equivalent IPv4 and IPv6 firewall restrictions.
+- Preserve required IPv6 Neighbor Discovery functionality.
+- Restrict unauthorized Router Advertisements.
+- Review IPv6 DNS and routing behavior.
+- Disable unused IPv6 functionality only after compatibility testing.
+
+> [!IMPORTANT]
+> Do not indiscriminately block ICMPv6.
+>
+> IPv6 requires specific ICMPv6 messages for Neighbor
+> Discovery, path MTU discovery, error reporting,
+> and other essential network functions.
+>
+> Restrict unnecessary traffic while preserving
+> required protocol functionality.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.2.4 Secure Out-of-Band Management
+
+**Level 1**
+
+**Description**\
+Protects independent privileged management interfaces,
+including BMC, IPMI, iDRAC, and iLO.
+
+**Measures**
+
+- Place out-of-band management interfaces on dedicated networks.
+- Restrict access to authorized administrative sources.
+- Replace default credentials.
+- Disable unused management protocols and services.
+- Maintain supported firmware versions.
+- Use trusted certificates where supported.
+- Restrict remote console and virtual-media access.
+- Configure MFA where supported.
+- Monitor authentication and configuration changes.
+- Maintain independent emergency-access procedures.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.2.5 Secure DNS and Time Synchronization
+
+**Level 1**
+
+**Description**\
+Preserves trustworthy name resolution and accurate timestamps
+for authentication, certificate validation, and event correlation.
+
+**Measures**
+
+- Use approved DNS resolvers.
+- Restrict unauthorized DNS configuration changes.
+- Use reliable and appropriately secured time sources.
+- Monitor DNS resolution failures and clock synchronization.
+- Ensure consistent time across cluster and backup infrastructure.
+
+Verification:
+
+Review configured name resolution:
+
+```bash
+cat /etc/resolv.conf
+getent ahosts <<trusted-hostname>>
+```
+
+Review system time synchronization:
+
+```bash
+timedatectl status
+```
+
+Where chrony is used:
+
+```bash
+chronyc tracking
+chronyc sources -v
+```
+
+Verify that configured time sources are reachable
+and that the system clock remains synchronized.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 6.3 System Attack Surface
+
+##### 6.3.1 Minimize Installed Packages and Services
+
+**Level 1**
+
+**Description**\
+Reduces the host attack surface by limiting additional software
+and network-accessible services.
+
+**Measures**
+
+Review installed packages and active services:
+
+```bash
+apt-mark showmanual
+systemctl list-unit-files --state=enabled
+ss -lntup
+```
+
+- Remove unnecessary third-party software.
+- Disable unnecessary services.
+- Preserve required Proxmox packages and dependencies.
+- Simulate package removal before applying changes.
+- Do not install unrelated application workloads directly on
+  virtualization or backup hosts.
+
+> [!CAUTION]
+> Do not remove required Proxmox packages or dependencies
+> solely to satisfy a generic operating system baseline.
+>
+> Review the Proxmox-specific deviations documented in
+> [1.1.1 Apply Debian 13 CIS Level 1](#111-apply-debian-13-cis-level-1)
+> before applying package-removal recommendations.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.3.2 Restrict Unused Hardware Interfaces
+
+**Level 2**
+
+**Description**\
+Reduces unnecessary access paths through unused physical
+interfaces and devices.
+
+**Measures**
+
+- Review unused network interfaces.
+- Review USB, Thunderbolt, and other external device access.
+- Disable unnecessary firmware and hardware features where appropriate.
+- Preserve required administrative and recovery functionality.
+- Validate compatibility after firmware configuration changes.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.3.3 Implement File Integrity Monitoring
+
+**Level 2**
+
+**Description**\
+Detects unexpected modifications to security-relevant files
+and system configuration.
+
+**Measures**
+
+- Establish a known-good integrity baseline.
+- Monitor privileged executables and configuration.
+- Monitor service definitions, scheduled tasks, and SSH configuration.
+- Monitor repository and authentication configuration.
+- Protect integrity baselines independently of the monitored host.
+- Investigate unexpected changes.
+- Update the baseline following approved maintenance.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 6.4 Administrative and Automation Security
+
+##### 6.4.1 Secure External Identity Providers
+
+**Level 2**
+
+**Description**\
+Protects authentication integrations with external identity
+providers and directory services.
+
+**Measures**
+
+- Use supported authentication integrations.
+- Require authenticated and encrypted directory communication.
+- Validate server certificates.
+- Restrict directory service credentials.
+- Scope group-to-role mappings to required users.
+- Review synchronization and account removal behavior.
+- Enforce appropriate MFA policies.
+- Maintain independent emergency access.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.4.2 Secure Automation Infrastructure
+
+**Level 1**
+
+**Description**\
+Reduces risks introduced by configuration management,
+CI/CD systems, and privileged automation.
+
+**Measures**
+
+- Use dedicated automation identities.
+- Restrict API and SSH credentials to required operations.
+- Store secrets in an appropriate secret-management system.
+- Protect automation repositories and runners.
+- Review privileged automation changes before deployment.
+- Pin and review external automation dependencies.
+- Test hardening changes before applying them to production.
+- Maintain rollback and recovery procedures.
+- Do not execute unreviewed scripts as root.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 6.5 Security Operations and Recovery
+
+##### 6.5.1 Perform Vulnerability Assessments
+
+**Level 2**
+
+**Description**\
+Identifies exposed services, insecure configurations,
+and known software vulnerabilities.
+
+**Measures**
+
+- Perform regular authenticated vulnerability assessments.
+- Use assessment tools appropriate to the installed product.
+- Review vendor advisories and distribution package backports.
+- Avoid disruptive scanning of production cluster and storage services.
+- Investigate findings and document applicability.
+- Validate remediation results.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.5.2 Maintain an Incident Response Procedure
+
+**Level 1**
+
+**Description**\
+Establishes a controlled response to suspected infrastructure
+compromise.
+
+**Measures**
+
+Maintain documented procedures for:
+
+- Restricting access to affected systems.
+- Preserving relevant logs and evidence.
+- Identifying affected workloads and credentials.
+- Revoking compromised API tokens and administrative credentials.
+- Protecting independent backup copies.
+- Rebuilding compromised hosts from trusted installation media.
+- Restoring required services and data.
+- Reviewing the cause of compromise.
+- Validating the recovered environment.
+
+Do not assume that removing detected malicious files establishes
+that a compromised host is trustworthy.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.5.3 Protect Physical Access and Boot Configuration
+
+**Level 2**
+
+**Description**\
+Restricts unauthorized physical access and modification of
+the system boot environment.
+
+**Measures**
+
+- Restrict physical access to infrastructure equipment.
+- Protect BIOS and UEFI configuration.
+- Restrict unauthorized boot devices.
+- Maintain appropriate Secure Boot configuration.
+- Protect physical recovery media and encryption credentials.
+- Document authorized emergency-access procedures.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 6.5.4 Secure Decommissioning and Media Sanitization
+
+**Level 2**
+
+**Description**\
+Prevents unauthorized recovery of sensitive information or
+reuse of obsolete infrastructure credentials.
+
+**Measures**
+
+- Revoke credentials associated with decommissioned systems.
+- Remove obsolete API tokens and administrative identities.
+- Remove decommissioned systems from monitoring and automation.
+- Revoke obsolete storage access.
+- Sanitize storage media using methods appropriate to the
+  storage technology and data sensitivity.
+- Document disposal and sanitization results.
+- Remove cluster members using supported Proxmox procedures.
+- Revoke obsolete cluster and shared storage access.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+### 7 Guest and Workload Isolation
+
+#### 7.1 Network Isolation
+
+##### 7.1.1 Restrict Guest Network Identity Spoofing
+
+**Level 2**
+
+**Description**\
+Reduces unauthorized use of network identities by virtual workloads.
+
+**Measures**
+
+- Enable supported MAC filtering.
+- Enable appropriate guest IP filtering.
+- Define authorized IP addresses for guest interfaces.
+- Account for DHCP and legitimate IPv6 address assignment.
+- Restrict unauthorized DHCP services and Router Advertisements.
+- Verify anti-spoofing enforcement across cluster nodes.
+
+Verification:
+
+- Review guest firewall configuration.
+- Verify MAC filtering and applicable IP filtering.
+- Review the corresponding per-interface IP filter sets.
+- Verify legitimate DHCP and IPv6 address assignment.
+- Test that unauthorized source MAC and IP addresses are blocked.
+- Repeat verification following guest migration.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.1.2 Restrict Unauthorized VLAN Access
+
+**Level 1**
+
+**Description**\
+Prevents virtual workloads from accessing unauthorized
+network security zones.
+
+**Measures**
+
+- Assign guests only to approved bridges and VNets.
+- Restrict VLAN assignments.
+- Avoid unnecessary VLAN trunk access inside guests.
+- Review permitted VLAN ranges on physical switches and host bridges.
+- Restrict guest network configuration privileges.
+- Verify management-network isolation.
+
+Verification:
+
+```bash
+bridge vlan show
+qm config <<VMID>>
+pct config <<CTID>>
+```
+
+Review bridge assignments, VLAN tags, trunk configuration,
+and authorized guest network access.
+
+Verify that guests cannot access unauthorized management,
+storage, or tenant networks.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.1.3 Enforce Guest Firewall Policies
+
+**Level 1**
+
+**Description**\
+Restricts communication to explicitly required workload services.
+
+**Measures**
+
+- Enable applicable datacenter and guest firewall settings.
+- Enable firewall enforcement on required guest network interfaces.
+- Define workload-specific network policies.
+- Prefer reusable security groups where appropriate.
+- Apply equivalent IPv4 and IPv6 restrictions.
+- Review firewall enforcement after migrations and configuration changes.
+
+Verification:
+
+- Verify the required datacenter and guest firewall settings.
+- Verify firewall activation on applicable guest interfaces.
+- Test authorized and unauthorized IPv4 and IPv6 traffic.
+- Repeat verification following guest migration.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 7.2 Container Isolation
+
+##### 7.2.1 Preserve AppArmor Protection
+
+**Level 1**
+
+**Description**\
+Preserves mandatory access control restrictions applied to
+container workloads.
+
+**Measures**
+
+- Retain supported Proxmox-provided AppArmor profiles.
+- Do not disable AppArmor globally.
+- Avoid unconfined container profiles.
+- Review and approve custom AppArmor exceptions.
+- Validate container functionality after security profile changes.
+
+Verification:
+
+```bash
+aa-status
+pct config <<CTID>>
+```
+
+Review the active AppArmor configuration and container-specific
+profile overrides.
+
+Verify that required containers are not configured with
+unconfined profiles unless an approved exception exists.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.2.2 Restrict Privileged Containers and Nesting
+
+**Level 2**
+
+**Description**\
+Reduces exposure introduced by containers requiring additional
+host kernel functionality.
+
+**Measures**
+
+- Prefer unprivileged containers.
+- Restrict privileged containers to approved exceptions.
+- Enable nesting only where required.
+- Restrict additional capabilities and filesystem features.
+- Prefer virtual machines for workloads requiring extensive
+  host kernel access.
+
+Verification:
+
+```bash
+pct config <<CTID>>
+```
+
+Review:
+
+- `unprivileged`.
+- Enabled container features.
+- Nesting configuration.
+- Additional LXC capabilities.
+- AppArmor profile overrides.
+
+Document and approve configurations requiring elevated privileges.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.2.3 Restrict Container Bind Mounts and Device Access
+
+**Level 1**
+
+**Description**\
+Prevents unnecessary exposure of host filesystems and devices
+to container workloads.
+
+**Measures**
+
+- Restrict bind mounts to explicitly required directories.
+- Do not expose sensitive host configuration directories.
+- Prefer read-only bind mounts where appropriate.
+- Review mapped user and group ownership.
+- Restrict device passthrough to approved devices.
+- Review container mount points and their backup coverage.
+
+Verification:
+
+```bash
+pct config <<CTID>>
+```
+
+Review container mount points, bind mounts, device assignments,
+and user namespace mappings.
+
+Verify that sensitive host directories are not exposed
+and that required data is covered by an appropriate backup strategy.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 7.3 Virtual Machine Isolation
+
+##### 7.3.1 Restrict Hardware Passthrough
+
+**Level 2**
+
+**Description**\
+Reduces security risks associated with direct guest access
+to physical hardware.
+
+**Measures**
+
+- Restrict PCI and USB passthrough to approved workloads.
+- Verify IOMMU availability and isolation.
+- Review IOMMU groups before assigning PCI devices.
+- Avoid unsafe isolation overrides in mixed-trust environments.
+- Restrict access to hardware-resource mappings.
+- Document effects on migration and high availability.
+
+Verification:
+
+```bash
+find /sys/kernel/iommu_groups/ -type l
+qm config <<VMID>>
+```
+
+Review assigned devices and their IOMMU group membership.
+
+Verify that assigned hardware does not unintentionally
+expose other host devices.
+
+> [!CAUTION]
+> Do not use unsafe IOMMU isolation overrides in mixed-trust
+> environments without an explicit security assessment.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.3.2 Restrict Advanced QEMU Configuration
+
+**Level 1**
+
+**Description**\
+Restricts guest configuration features capable of influencing
+host-level execution and resource access.
+
+**Measures**
+
+- Restrict modification of custom QEMU arguments.
+- Restrict configuration of arbitrary host-device access.
+- Restrict modification of advanced guest configuration to
+  explicitly authorized administrators.
+- Review guest configurations for undocumented overrides.
+- Do not grant advanced configuration permissions solely because
+  a user requires routine guest administration.
+
+Verification:
+
+```bash
+qm config <<VMID>>
+```
+
+Review custom `args`, hardware assignments, hookscripts,
+and other privileged configuration settings.
+
+Verify that only explicitly authorized administrators
+can modify host-execution-sensitive functionality.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.3.3 Enable Guest Secure Boot and Virtual TPM
+
+**Level 2**
+
+**Description**\
+Provides supported virtual platform security mechanisms
+for compatible guest operating systems.
+
+**Measures**
+
+- Use UEFI firmware and guest Secure Boot where appropriate.
+- Configure virtual TPM devices for workloads requiring them.
+- Protect guest disk-encryption recovery credentials.
+- Verify backup coverage of EFI and TPM state.
+- Test recovery and migration of protected workloads.
+
+Verification:
+
+- Verify Secure Boot from within the guest operating system.
+- Verify the availability and configuration of the virtual TPM.
+- Verify backup coverage of EFI and TPM state.
+- Perform a controlled restore of an encrypted guest.
+- Verify independently stored guest recovery credentials.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.3.4 Secure Cloud-Init and Guest Provisioning
+
+**Level 1**
+
+**Description**\
+Reduces credential exposure and insecure default configuration
+during automated guest provisioning.
+
+**Measures**
+
+- Use approved guest templates.
+- Prefer SSH public-key authentication.
+- Avoid reusable plaintext credentials in provisioning data.
+- Restrict access to Cloud-Init configuration and generated images.
+- Remove temporary provisioning credentials after deployment.
+- Apply the appropriate guest operating system security baseline.
+
+Verification:
+
+```bash
+qm config <<VMID>>
+qm cloudinit pending <<VMID>>
+```
+
+Review provisioning configuration, assigned SSH keys,
+custom Cloud-Init snippets, and credential handling.
+
+> [!NOTE]
+> Provisioning configuration may contain sensitive information.
+>
+> Do not include unredacted configuration output in public
+> issue reports or documentation.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.3.5 Restrict Guest Agent Functionality
+
+**Level 2**
+
+**Description**\
+Reduces unnecessary privileged interaction between the
+virtualization platform and guest operating systems.
+
+**Measures**
+
+- Enable guest agents only where required.
+- Maintain supported guest-agent versions.
+- Review enabled agent functionality.
+- Restrict management permissions for guest-agent operations.
+- Account for the privileged execution context of guest-agent commands.
+
+Verification:
+
+- Verify whether the guest agent is required.
+- Review the installed guest-agent version.
+- Verify the permissions granted for guest-agent operations.
+- Test required functionality without granting unrelated
+  administrative permissions.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 7.4 Host-Execution-Sensitive Functionality
+
+##### 7.4.1 Restrict Hookscripts and Snippet Management
+
+**Level 1**
+
+**Description**\
+Protects host-executable scripts and sensitive provisioning
+configuration from unauthorized modification.
+
+**Measures**
+
+- Restrict access to storage locations containing hookscripts
+  and snippets.
+- Treat host-executable hookscripts as privileged code.
+- Review scripts before deployment.
+- Restrict modification to approved administrators.
+- Monitor unexpected script and configuration changes.
+- Protect script repositories and distribution mechanisms.
+
+Verification:
+
+- Inventory configured guest hookscripts and custom snippets.
+- Verify script ownership and permissions.
+- Review script contents and external dependencies.
+- Verify that unauthorized identities cannot modify scripts.
+- Monitor unexpected changes to host-executable content.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.4.2 Restrict Third-Party Storage Plugins
+
+**Level 2**
+
+**Description**\
+Reduces risks introduced by additional storage integration code
+running on Proxmox VE hosts.
+
+**Measures**
+
+- Use supported storage integrations where possible.
+- Review third-party plugin code and dependencies.
+- Install plugins only from approved sources.
+- Restrict plugin configuration privileges.
+- Validate plugin compatibility following product upgrades.
+- Remove unused plugins.
+
+Verification:
+
+- Inventory installed third-party storage plugins.
+- Verify their source, version, and maintenance status.
+- Review package dependencies.
+- Verify compatibility following Proxmox upgrades.
+- Remove unused plugins using supported procedures.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.4.3 Use Trusted Installation Images and Templates
+
+**Level 1**
+
+**Description**\
+Reduces supply-chain risks during guest provisioning.
+
+**Measures**
+
+- Obtain ISO images, container templates, and cloud images
+  from trusted sources.
+- Verify published signatures or checksums where available.
+- Maintain an inventory of approved images.
+- Restrict uploads to authorized users.
+- Remove obsolete or vulnerable templates.
+- Apply security updates before exposing newly provisioned workloads.
+
+Verification:
+
+- Review available ISO images and guest templates.
+- Verify published signatures or trusted checksums where available.
+- Verify that only authorized users can upload installation images.
+- Remove obsolete images and vulnerable templates.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 7.5 Resource and Storage Isolation
+
+##### 7.5.1 Restrict Guest Resource Consumption
+
+**Level 2**
+
+**Description**\
+Reduces the risk of individual workloads exhausting shared
+host resources.
+
+**Measures**
+
+- Define appropriate memory and CPU allocations.
+- Configure storage and network limits where required.
+- Monitor memory overcommitment.
+- Account for cluster failover capacity.
+- Monitor excessive guest resource utilization.
+- Separate high-risk workloads where appropriate.
+
+Verification:
+
+- Review CPU, memory, storage, and network allocations.
+- Verify configured resource limits.
+- Assess host and cluster capacity during peak workloads.
+- Verify sufficient capacity following the failure of
+  an individual cluster node where HA is required.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.5.2 Assess Cross-Workload Side-Channel Risks
+
+**Level 3**
+
+**Description**\
+Evaluates shared hardware and memory risks in mixed-trust
+virtualization environments.
+
+**Measures**
+
+- Review applicable CPU vulnerability mitigations.
+- Evaluate simultaneous multithreading risks.
+- Evaluate KSM and memory deduplication exposure.
+- Review CPU feature exposure to guests.
+- Separate mutually untrusted workloads where required.
+- Evaluate dedicated-host placement for sensitive workloads.
+- Document security and performance trade-offs.
+
+Verification:
+
+- Review active CPU vulnerability mitigations.
+- Review KSM and per-VM memory deduplication settings.
+- Review CPU model and feature exposure to guests.
+- Verify workload placement against the documented trust boundaries.
+- Review approved exceptions affecting hardware isolation.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 7.5.3 Secure External Storage Access
+
+**Level 1**
+
+**Description**\
+Protects external storage communication and credentials.
+
+**Measures**
+
+- Restrict storage services to authorized hosts.
+- Use dedicated storage networks where appropriate.
+- Use scoped storage credentials.
+- Restrict NFS exports and access permissions.
+- Configure iSCSI authentication where supported.
+- Protect storage transport using appropriate encryption
+  where confidentiality is required.
+- Restrict storage administration privileges.
+- Revoke access belonging to decommissioned hosts.
+
+> [!NOTE]
+> Authentication mechanisms such as iSCSI CHAP do not
+> independently provide transport encryption.
+
+Verification:
+
+- Review storage access restrictions and assigned credentials.
+- Verify that unauthorized hosts cannot access external storage.
+- Verify the intended authentication and transport protection.
+- Verify storage connectivity after credential rotation.
+- Confirm removal of obsolete storage permissions.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+#### 7.6 Centralized Infrastructure Management
+
+##### 7.6.1 Secure Datacenter Manager Integration
+
+**Level 2**
+
+**Applicability**\
+Applies where Proxmox Datacenter Manager is used.
+
+**Description**\
+Protects centralized management access across multiple
+Proxmox environments.
+
+**Measures**
+
+- Restrict access to the centralized management interface.
+- Use dedicated API credentials for each managed environment.
+- Scope permissions according to required management operations.
+- Validate certificate trust.
+- Enforce appropriate administrative MFA.
+- Monitor management activity across connected environments.
+- Revoke credentials when environments are disconnected.
+
+Verification:
+
+- Review permissions assigned to each connected environment.
+- Verify certificate validation.
+- Verify authorized administrative and monitoring operations.
+- Verify rejection of unauthorized operations.
+- Confirm that removed environments no longer retain
+  active management credentials.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1946,3 +5445,4 @@ All CIS control references - section numbers (e.g., **1.1.1**), Level tags (**Le
 | 0.9.0   | 2025-12-30 | HomeSecExplorer     | Initial creation.                              |   --------  |
 | 0.9.1   | 2026-01-12 | HomeSecExplorer     | added: 2.1.5, Design principles                |   --------  |
 | 0.9.2   | 2026-02-09 | 23hp                | fix: 1.1.1, sshd Match 'End'                   | HomeSecExplorer |
+| 0.10.0   | 2026-12-09 | HomeSecExplorer & JamesOBenson | Expanded PVE hardening with safer CIS guidance, pveproxy and API controls, cluster protections, operational security, and guest isolation. | HomeSecExplorer |
