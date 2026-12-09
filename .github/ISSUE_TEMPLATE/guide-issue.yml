@@ -1,0 +1,51 @@
+name: Guide issue
+description: Report incorrect guidance, a broken command or link, or a documentation issue.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues before opening a new one.
+        Remove credentials, tokens, and other sensitive details from any examples or logs.
+        For sensitive security reports, follow the [security policy](https://github.com/HomeSecExplorer/Proxmox-Hardening-Guide/security/policy).
+
+  - type: dropdown
+    id: guide
+    attributes:
+      label: Affected guide
+      options:
+        - PVE9
+        - PBS4
+        - PVE8 (Legacy / EOL)
+        - PBS3 (Legacy / EOL)
+        - Multiple guides
+        - README or other repository documentation
+    validations:
+      required: true
+
+  - type: input
+    id: section
+    attributes:
+      label: Section or link
+      placeholder: "Example: PVE9 section 1.1.1"
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Guide and product versions
+      description: Include both versions if the issue depends on product behavior.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What needs to change?
+      description: Describe the issue and the expected guidance or behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Impact and supporting details
+      description: If applicable, describe what happened, whether this affects standalone or clustered systems, and include sanitized output or an upstream reference.
