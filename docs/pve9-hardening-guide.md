@@ -61,6 +61,7 @@ By continuing to use this document you acknowledge that you have read, understoo
          - [1.1.6 Dedicated Filesystem for /var/lib/vz](#116-dedicated-filesystem-for-varlibvz)
          - [1.1.7 Enable Debian “non-free-firmware” Repositories](#117-enable-debian-non-free-firmware-repositories)
          - [1.1.8 Install CPU microcode](#118-install-cpu-microcode)
+         - [1.1.9 Maintain Device Firmware](#119-maintain-device-firmware)
       - [1.2 Base PVE](#12-base-pve)
          - [1.2.1 Secure Boot](#121-secure-boot)
             - [1.2.1.1 Enable UEFI Secure Boot](#1211-enable-uefi-secure-boot)
@@ -884,6 +885,126 @@ the reported CPU vulnerability mitigation status.
 - [ ] NO  - Control not implemented
 - [ ] N/A - Control not applicable
 - [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 1.1.9 Maintain Device Firmware
+
+**Level 2**
+
+**Description**
+
+Establishes a process for keeping device firmware — BIOS/UEFI,
+network cards, storage controllers, and other hardware — current.
+Firmware updates frequently contain security fixes that no operating
+system update can provide, and outdated firmware can persist after
+software remediation. Applies to bare-metal PVE hosts; firmware
+management inside guests with device pass-through depends on the
+guest workload and is out of scope.
+
+**Measures**
+
+- Inventory the hardware and identify which update channels the
+  vendor supports for each device:
+   - Vendor management suites (for example Dell Lifecycle Manager
+     or HPE Service Packs for servers).
+   - Vendor Linux utilities (for example `mlxup` for NVIDIA
+     ConnectX or `bnxtnvm`/`niccli` for Broadcom adapters).
+   - [LVFS](https://fwupd.org) via `fwupd`, where the hardware is
+     UEFI-booted, manufactured after 2014, and covered by the
+     vendor.
+- Rely on the `pve-firmware` package for runtime firmware files;
+  it is installed by default and updated through regular APT system
+  updates. Ensure the Debian `non-free-firmware` component is
+  enabled per [1.1.7](#117-enable-debian-non-free-firmware-repositories).
+- Review the firmware-level host security attributes with
+  `fwupdmgr security`. The tool reports a [Host Security
+  ID](https://fwupd.github.io/libfwupdplugin/hsi.html) (HSI) and
+  gives per-test recommendations for failures. Treat **HSI-1 as the
+  minimum baseline**; systems below it should have firmware setup
+  options adjusted or the vendor contacted.
+- fwupdmgr may need to be installed:
+
+```bash
+   sudo apt install fwupd
+```
+  
+- Where persistent firmware updates via LVFS are desired, review
+  available updates with the `fwupd` package shipped by Proxmox:
+
+```bash
+   fwupdmgr refresh
+   fwupdmgr get-devices
+   fwupdmgr get-updates
+ ```
+
+ - Apply updates through the vendor-supported method during a
+   maintenance window:
+
+ ```bash
+   fwupdmgr update
+ ```
+
+ - Back up device configuration before BIOS/UEFI or storage
+   controller updates and follow vendor instructions; some updates
+   can reset device configuration.
+ - Reboots required by firmware updates must follow the cluster
+   maintenance procedures described in
+   [3.8 Protect Cluster Quorum and HA Fencing](#38-protect-cluster-quorum-and-ha-fencing).
+ - Coordinate CPU microcode with
+   [1.1.8 Install CPU microcode](#118-install-cpu-microcode) and
+   verify mitigation status per
+   [6.1.4 Verify CPU Vulnerability Mitigations](#614-verify-cpu-vulnerability-mitigations).
+ - Record firmware versions in the system inventory and re-check
+   for updates on a defined schedule.
+
+ > [!NOTE]
+ > Proxmox ships its own fwupd package signed with the Proxmox
+ > signing key for Secure Boot support. It intentionally does not
+ > depend on udisks2 due to observed issues on hypervisors. Do not
+ > add udisks2 to "fix" missing functionality.
+
+ > [!NOTE]
+ > The HSI test set is x86 UEFI-centric and designed primarily
+ > around laptop/desktop hardware. On servers some tests (for
+ > example suspend-to-idle) are not applicable, and non-consumer
+ > hardware may not report an HSI number at all. Use HSI as one
+ > input, not an absolute pass/fail gate.
+
+ > [!CAUTION]
+ > Firmware updates can reset device configuration (BIOS/UEFI
+ > settings, storage controller configuration) or change hardware
+ > behavior. Test on non-critical systems first, maintain console
+ > access, and keep recovery media available.
+
+ > [!CAUTION]
+ > Do not apply firmware updates that require a reboot to a running
+ > cluster node without first placing it into HA maintenance mode
+ > and confirming quorum safety.
+
+ Verification:
+
+ ```bash
+   fwupdmgr get-updates
+   fwupdmgr security
+   journalctl | grep -i firmware
+ ```
+
+ - Verify that no pending firmware updates remain, or that each
+   remaining update has a documented exception.
+ - Review the host firmware security attributes reported by
+   fwupdmgr security and remediate any failing attributes.
+ - Verify device firmware versions match the expected revisions
+   after a reboot.
+ - Verify required functionality (storage, networking, boot) after
+   each update cycle.
+
+ Execution Status
+
+ - [ ] YES - Control implemented
+ - [ ] NO  - Control not implemented
+ - [ ] N/A - Control not applicable
+ - [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -1947,7 +2068,7 @@ Proxmox VE adds an additional layer through PVE RBAC (roles + paths) and API tok
 
 - Audit and logging:
    - Forward GUI/API access logs (for example `/var/log/pveproxy/access.log`) to centralized logging (see [5.1.1](#511-centralized-logging)).
-   - Enforce sudo logging and forward sudo logs to centralized logging.
+   - Enforce  logging and forward sudo logs to centralized logging.
    - Keep `/etc/pve` auditd coverage (see [5.1.2](#512-auditd-for-etcpve)).
 
 - API tokens:
