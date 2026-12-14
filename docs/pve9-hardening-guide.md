@@ -2068,7 +2068,7 @@ Proxmox VE adds an additional layer through PVE RBAC (roles + paths) and API tok
 
 - Audit and logging:
    - Forward GUI/API access logs (for example `/var/log/pveproxy/access.log`) to centralized logging (see [5.1.1](#511-centralized-logging)).
-   - Enforce  logging and forward sudo logs to centralized logging.
+   - Enforce sudo logging and forward sudo logs to centralized logging.
    - Keep `/etc/pve` auditd coverage (see [5.1.2](#512-auditd-for-etcpve)).
 
 - API tokens:
