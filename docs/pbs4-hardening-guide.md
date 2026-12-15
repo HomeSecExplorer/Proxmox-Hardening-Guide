@@ -1,6 +1,6 @@
 # Proxmox Backup Server 4.x Hardening Guide
 
-### Version 0.10.0 - December 09, 2026
+### Version 0.10.1 - December 15, 2026
 
 ### Author: [HomeSecExplorer](https://github.com/HomeSecExplorer)
 
@@ -60,6 +60,7 @@ By continuing to use this document you acknowledge that you have read, understoo
          - [1.1.5 Encrypt Storage at Rest](#115-encrypt-storage-at-rest)
          - [1.1.6 Enable Debian “non-free-firmware” repositories](#116-enable-debian-non-free-firmware-repositories)
          - [1.1.7 Install CPU microcode](#117-install-cpu-microcode)
+         - [1.1.8 Maintain Device Firmware](#118-maintain-device-firmware)
       - [1.2 Base PBS](#12-base-pbs)
          - [1.2.1 Secure Boot](#121-secure-boot)
             - [1.2.1.1 Enable UEFI Secure Boot](#1211-enable-uefi-secure-boot)
@@ -683,6 +684,244 @@ the reported CPU vulnerability mitigation status.
 >
 > See [6.1.4 Verify CPU Vulnerability Mitigations](#614-verify-cpu-vulnerability-mitigations)
 > for additional verification requirements.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
+
+---
+
+##### 1.1.8 Maintain Device Firmware
+
+**Level 2**
+
+**Description**\
+Establishes an ongoing process for maintaining secure and
+supported device firmware.
+
+Firmware updates may address security vulnerabilities,
+hardware defects, and stability issues that cannot be
+resolved through operating system updates alone.
+
+Maintaining reliable storage and controller firmware is
+particularly important for backup infrastructure.
+
+**Measures**
+
+- Maintain an inventory of hardware devices and firmware versions.
+- Monitor vendor security advisories and firmware releases.
+- Identify supported firmware update mechanisms for each device.
+- Obtain firmware exclusively from trusted vendor or
+  distribution sources.
+- Verify firmware authenticity and signatures where supported.
+- Review firmware release notes, compatibility requirements,
+  dependencies, and known issues before deployment.
+
+Include applicable firmware for:
+
+- BIOS/UEFI.
+- BMC/IPMI, iDRAC, and iLO.
+- Network adapters.
+- Storage controllers and HBAs.
+- SSD, NVMe, and HDD devices.
+- Storage enclosures and SAS expanders.
+- Tape drives and tape libraries.
+- Other security-relevant hardware components.
+
+Supported update mechanisms may include:
+
+- Vendor management suites, such as Dell Lifecycle Controller
+  or HPE Service Pack for ProLiant.
+- Vendor-specific Linux firmware update utilities.
+- Linux Vendor Firmware Service (LVFS) through `fwupd`.
+
+Runtime Firmware:
+
+Review the installed firmware packages and maintain them
+through the configured Debian and Proxmox Backup Server
+package repositories.
+
+```bash
+apt-cache policy pve-firmware fwupd
+```
+
+Where installed, maintain the `pve-firmware` package
+through regular Proxmox package updates.
+
+Review additional hardware-specific firmware packages as
+described in
+[1.1.6](#116-enable-debian-non-free-firmware-repositories).
+
+> [!NOTE]
+> The `pve-firmware` package is also available for
+> Proxmox Backup Server.
+>
+> Do not add Proxmox VE repositories to PBS solely to
+> install firmware packages.
+
+> [!IMPORTANT]
+> Runtime firmware packages do not replace persistent
+> firmware updates for BIOS/UEFI, BMC, storage controllers,
+> or other devices requiring dedicated update procedures.
+>
+> Do not remove required Proxmox packages to resolve
+> conflicting firmware package dependencies.
+
+Firmware Updates Using fwupd:
+
+Where supported by the installed hardware, install `fwupd`
+from the configured package repositories.
+
+```bash
+apt update
+apt install fwupd
+```
+
+Review configured firmware sources and available devices:
+
+```bash
+fwupdmgr get-remotes
+fwupdmgr refresh
+fwupdmgr get-devices
+fwupdmgr get-updates
+```
+
+Review available firmware updates before installation.
+
+Apply approved updates to individual devices:
+
+```bash
+fwupdmgr update <<DEVICE_ID>>
+```
+
+Replace the example device identifier with the actual
+identifier reported by `fwupdmgr`.
+
+Host Firmware Security:
+
+Where supported, review firmware-level security attributes:
+
+```bash
+fwupdmgr security
+```
+
+Review the reported Host Security ID (HSI) and individual
+security attributes.
+
+- Investigate failed security checks.
+- Review applicable firmware configuration options.
+- Evaluate vendor-recommended security improvements.
+- Document unsupported or non-applicable checks.
+- Document approved security exceptions.
+
+> [!NOTE]
+> HSI results depend on the hardware platform and available
+> security measurements.
+>
+> Use HSI as an additional security assessment mechanism,
+> not as a universal compliance requirement.
+
+Maintenance and Recovery:
+
+Before applying firmware updates:
+
+- Back up relevant device and host configuration.
+- Verify the availability of independent backup copies.
+- Review vendor-supported firmware recovery procedures.
+- Verify independent console access.
+- Ensure stable power throughout the update procedure.
+- Schedule an appropriate maintenance window.
+- Coordinate maintenance with connected backup clients.
+- Prevent new operations on affected datastores.
+- Use datastore maintenance mode where appropriate.
+- Allow active backup, restore, verification, synchronization,
+  garbage collection, and tape operations to finish.
+- Verify storage pool and hardware health before maintenance.
+
+Where multiple devices provide storage redundancy,
+follow vendor-supported update procedures and preserve
+the required redundancy throughout maintenance.
+
+See
+[4.6 Use Controlled Datastore Maintenance](#46-use-controlled-datastore-maintenance).
+
+> [!CAUTION]
+> Storage controller, HBA, and drive firmware updates may
+> temporarily interrupt datastore access.
+>
+> Firmware updates may reset controller configuration,
+> change storage device behavior, or require a complete
+> power cycle.
+>
+> Do not perform disruptive firmware updates while affected
+> backup or datastore maintenance operations are active.
+
+> [!IMPORTANT]
+> Firmware downgrades may be unsupported or prevented
+> by anti-rollback mechanisms.
+>
+> Follow the vendor-supported update and recovery procedures.
+
+Verification:
+
+Where fwupd is used:
+
+```bash
+fwupdmgr get-devices
+fwupdmgr get-history
+fwupdmgr get-updates
+fwupdmgr security
+```
+
+Review firmware-related kernel messages:
+
+```bash
+journalctl -k -b | grep -i firmware
+```
+
+Review available storage and mounted filesystems:
+
+```bash
+lsblk -f
+findmnt
+```
+
+For ZFS-based storage:
+
+```bash
+zpool status -v
+```
+
+Additionally:
+
+- Verify that updated devices report the expected firmware revisions.
+- Review vendor advisories for devices not covered by LVFS.
+- Verify BIOS/UEFI and Secure Boot configuration.
+- Verify network connectivity.
+- Verify storage controller configuration and drive availability.
+- Review SMART and NVMe health information where applicable.
+- Verify that all required datastores are correctly mounted.
+- Verify storage pool health and redundancy.
+- Verify backup and restore functionality.
+- Verify remote synchronization and tape functionality where applicable.
+- Remove datastore maintenance restrictions after successful validation.
+- Verify that scheduled backup and maintenance operations resume.
+- Record firmware versions and update results in the system inventory.
+- Document deferred updates and their associated risks.
+
+See
+[1.1.7 Install CPU microcode](#117-install-cpu-microcode)
+and
+[6.1.4 Verify CPU Vulnerability Mitigations](#614-verify-cpu-vulnerability-mitigations)
+for CPU microcode requirements.
+
+> [!WARNING]
+> Firmware update procedures require validation against
+> the specific hardware, storage architecture, and firmware
+> configuration.
 
 **Execution Status**
 
@@ -2593,7 +2832,7 @@ synchronization, backup verification, or offline media.
 4. Create `<</etc/backup/client.env>>`:
 
    ```ini
-   PBS_REPOSITORY=<<hostbackup@pbs!pve01@backup.example.com:host-configs>>
+   PBS_REPOSITORY=<<hostbackup@pbs!pbs01@backup.example.com:host-configs>>
    PBS_PASSWORD_FILE=<</etc/backup/token>>
    ```
 
@@ -2988,7 +3227,8 @@ and required corrective actions.
 
 **Description**\
 Validates the availability, integrity, and practical
-recoverability of backup data.
+recoverability of backup data, host configuration, and
+backup infrastructure.
 
 **Measures**
 
@@ -3004,41 +3244,132 @@ Test recovery of applicable resources:
 - Individual files.
 - Complete virtual machines.
 - Complete containers.
-- Host configuration.
-- Failed standalone hosts.
-- Failed cluster members.
-- PBS configuration and datastore access.
+- PBS host configuration.
+- Host hardware and package inventory.
+- Datastore configuration and access.
+- Backup-group ownership and permissions.
+- Remote synchronization configuration.
 - Encrypted backups using independently stored keys.
-- Offsite and offline backup copies.
+- Offsite, offline, and tape backup copies.
 
-For host configuration restoration, identify the available
-snapshots using the appropriate repository and restore credentials:
+Host Configuration Restore:
+
+Prepare an isolated recovery system with the Proxmox
+Backup Client installed.
+
+Obtain the following information independently of the
+original PBS host:
+
+- Backup repository and namespace information.
+- Authorized restore credentials.
+- Trusted CA certificate or independently verified fingerprint.
+- Client-side encryption key and passphrase.
+
+Configure the repository and required authentication
+information.
+
+Example:
 
 ```bash
-proxmox-backup-client snapshot list
+export PBS_REPOSITORY='<<hostbackup>>@pbs!pbs01@backup.example.com:host-configs>>'
+export PBS_PASSWORD_FILE=/root/recovery/token
+export PBS_ENCRYPTION_PASSWORD_FILE=/root/recovery/encryption-password
 ```
 
-Restore the required archive to an isolated directory:
+Adapt the repository, authentication identity, and
+credential file paths to the actual recovery environment.
+
+Where required, configure the corresponding backup namespace
+and independently verified server certificate fingerprint.
+
+List the available host backup snapshots:
+
+```bash
+proxmox-backup-client snapshot list <<host/pbs01>>
+```
+
+Select the required snapshot:
+
+```bash
+SNAPSHOT='<<host/pbs01/2026-12-15T06:00:00Z>>'
+```
+
+Replace the example snapshot identifier with an actual
+available recovery point.
+
+List the files included in the selected snapshot:
+
+```bash
+proxmox-backup-client snapshot files "$SNAPSHOT"
+```
+
+For the backup procedure documented in
+[4.2.1 Backup Host Configuration](#421-backup-host-configuration),
+the relevant archives are:
+
+- `etc.pxar` - Host configuration.
+- `inventory.pxar` - Hardware, storage, network, and package inventory.
+
+Create a protected recovery directory:
+
+```bash
+umask 077
+RESTORE_DIR=$(mktemp -d /var/tmp/pbs-restore.XXXXXXXX)
+```
+
+Restore the host configuration:
 
 ```bash
 proxmox-backup-client restore \
-  <<host/pve01/2026-12-08T06:00:00Z>> \
-  pve-config.pxar \
-  /tmp/pve-restore \
-  --keyfile /root/.pbs-enc-key.json
+  "$SNAPSHOT" \
+  etc.pxar \
+  "$RESTORE_DIR/etc" \
+  --keyfile /root/recovery/pbs-enc-key.json
 ```
 
-Replace the example snapshot with an actual available
-snapshot identifier.
+Restore the system inventory:
+
+```bash
+proxmox-backup-client restore \
+  "$SNAPSHOT" \
+  inventory.pxar \
+  "$RESTORE_DIR/inventory" \
+  --keyfile /root/recovery/pbs-enc-key.json
+```
+
+Review the restored files before applying any configuration
+to a replacement host.
+
+> [!IMPORTANT]
+> The host configuration backup does not contain the
+> actual datastore contents.
+>
+> Datastore data must be recovered independently using
+> available storage, remote synchronization, offline
+> backups, or tape media.
 
 > [!CAUTION]
-> Do not blindly restore `/etc/pve`, cluster databases,
-> or authentication configuration into an active cluster.
+> Do not blindly overwrite the configuration of a
+> running Proxmox Backup Server.
 >
-> Standalone host recovery and clustered node recovery
-> require different procedures.
+> Review datastore paths, authentication settings, ACLs,
+> storage configuration, certificates, and remote
+> synchronization settings before restoring them.
+>
+> Restored configuration files may contain sensitive
+> credentials and private keys. Restrict access to
+> the recovery directory.
 
 Verification:
+
+- Verify that all expected archives can be restored.
+- Verify that the restored configuration is readable.
+- Verify the availability of independent recovery credentials.
+- Verify that the recovered configuration matches the
+  intended datastore and storage architecture.
+- Verify datastore access and backup-group ownership.
+- Perform representative backup and restore operations.
+- Verify synchronization and maintenance jobs where applicable.
 
 Document:
 
@@ -3049,6 +3380,7 @@ Document:
 - Identified dependencies.
 - Deviations from recovery objectives.
 - Required corrective actions.
+
 
 **Execution Status**
 
@@ -3486,6 +3818,10 @@ Proxmox and Debian packages.
 - Define remediation deadlines according to vulnerability severity
   and actual exposure.
 - Document vulnerabilities for which applicability cannot be determined.
+- Monitor hardware vendor security advisories.
+- Review applicable firmware vulnerabilities and updates.
+- Track firmware remediation independently of operating
+  system package updates.
 
 For Debian package comparisons, use:
 
@@ -4030,7 +4366,7 @@ Document deviations from this guide with justifications, risk acceptance, and ap
 
 ### A. CIS Benchmark
 
-All CIS control references - section numbers (e.g., **1.1.1**), Level tags (**Level 1** / **Level 2**), and remediations map **exclusively** to the **CIS Debian Linux 12 Benchmark v1.1.0 (2024-09-26)**.
+All CIS control references - section numbers (e.g., **1.1.1**), Level tags (**Level 1** / **Level 2**), and remediations map **exclusively** to the **CIS Debian Linux 13 Benchmark v1.0.0 (2025-12-16)**.
 
 ### B. Example Ansible Snippets
 
@@ -4089,3 +4425,4 @@ All CIS control references - section numbers (e.g., **1.1.1**), Level tags (**Le
 | 0.9.0   | 2025-12-30 | HomeSecExplorer     | Initial creation.                              |   --------  |
 | 0.9.1   | 2026-01-12 | HomeSecExplorer     | added: 2.1.5, Design principles                |   --------  |
 | 0.10.0  | 2026-12-09 | HomeSecExplorer | Expanded PBS hardening with safer CIS guidance, TLS configuration, datastore protections, ransomware recovery, and operational security controls. | HomeSecExplorer |
+| 0.10.1 | 2026-12-15 | HomeSecExplorer | added: 1.1.8 Maintain Device Firmware; fix: 4.8 host restore procedure. | -------- |
