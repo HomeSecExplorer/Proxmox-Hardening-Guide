@@ -84,8 +84,8 @@ Choose the guide for your version: PVE 9 hardening, PBS 4 hardening, PVE 8 harde
 
 | Guide | Product | Guide Version | Path | Status |
 |-------|---------|---------------|------|--------|
-| **PVE 9** | Proxmox Virtual Environment 9.x | 0.10.0 - December 09, 2026 | [`docs/pve9-hardening-guide.md`](docs/pve9-hardening-guide.md) | Actively maintained |
-| **PBS 4** | Proxmox Backup Server 4.x | 0.10.0 - December 09, 2026 | [`docs/pbs4-hardening-guide.md`](docs/pbs4-hardening-guide.md) | Actively maintained |
+| **PVE 9** | Proxmox Virtual Environment 9.x | 0.10.1 - December 15, 2026 | [`docs/pve9-hardening-guide.md`](docs/pve9-hardening-guide.md) | Actively maintained |
+| **PBS 4** | Proxmox Backup Server 4.x | 0.10.1 - December 15, 2026 | [`docs/pbs4-hardening-guide.md`](docs/pbs4-hardening-guide.md) | Actively maintained |
 | **PVE 8** | Proxmox Virtual Environment 8.x | 0.9.6 - 09 December 2026 | [`docs/pve8-hardening-guide.md`](docs/pve8-hardening-guide.md) | Legacy / EOL |
 | **PBS 3** | Proxmox Backup Server 3.x | 0.9.5 - 09 December 2026 | [`docs/pbs3-hardening-guide.md`](docs/pbs3-hardening-guide.md) | Legacy / EOL |
 

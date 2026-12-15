@@ -5,6 +5,31 @@ For detailed changes, please refer to **Section Change Notes** within each guide
 
 ---
 
+## 2026-12-15
+
+Thanks to [JamesOBenson](https://github.com/JamesOBenson) for [PR #11](https://github.com/HomeSecExplorer/Proxmox-Hardening-Guide/pull/11).
+
+**PVE9:**
+
+- Added 1.1.9 Maintain Device Firmware.
+- Added vendor firmware update, fwupd, and Host Security ID assessment guidance.
+- Added firmware maintenance, recovery, and post-update verification requirements.
+- Expanded security advisory monitoring.
+- Updated guide version to 0.10.1.
+
+**PBS4:**
+
+- Added 1.1.8 Maintain Device Firmware, adapted from PR #11.
+- Added storage controller, drive, enclosure, and tape firmware maintenance guidance.
+- Added datastore maintenance and post-update recovery verification requirements.
+- Expanded security advisory monitoring.
+- Corrected the host configuration restore procedure in 4.8 to use the archives created in 4.2.1.
+- Updated guide version to 0.10.1.
+
+**README:**
+
+- Updated active guide versions.
+
 ## 2026-12-09
 
 Thanks to [wesgeorge](https://github.com/wesgeorge) and [JamesOBenson](https://github.com/JamesOBenson)

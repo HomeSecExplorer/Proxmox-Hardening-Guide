@@ -1,6 +1,6 @@
 # Proxmox VE 9.x Hardening Guide
 
-### Version 0.10.0 - December 09, 2026
+### Version 0.10.1 - December 15, 2026
 
 ### Author: [HomeSecExplorer](https://github.com/HomeSecExplorer)
 
@@ -892,119 +892,212 @@ the reported CPU vulnerability mitigation status.
 
 **Level 2**
 
-**Description**
+**Description**\
+Establishes an ongoing process for maintaining secure and
+supported device firmware.
 
-Establishes a process for keeping device firmware — BIOS/UEFI,
-network cards, storage controllers, and other hardware — current.
-Firmware updates frequently contain security fixes that no operating
-system update can provide, and outdated firmware can persist after
-software remediation. Applies to bare-metal PVE hosts; firmware
-management inside guests with device pass-through depends on the
-guest workload and is out of scope.
+Firmware updates may address security vulnerabilities,
+hardware defects, and stability issues that cannot be
+resolved through operating system updates alone.
 
 **Measures**
 
-- Inventory the hardware and identify which update channels the
-  vendor supports for each device:
-   - Vendor management suites (for example Dell Lifecycle Manager
-     or HPE Service Packs for servers).
-   - Vendor Linux utilities (for example `mlxup` for NVIDIA
-     ConnectX or `bnxtnvm`/`niccli` for Broadcom adapters).
-   - [LVFS](https://fwupd.org) via `fwupd`, where the hardware is
-     UEFI-booted, manufactured after 2014, and covered by the
-     vendor.
-- Rely on the `pve-firmware` package for runtime firmware files;
-  it is installed by default and updated through regular APT system
-  updates. Ensure the Debian `non-free-firmware` component is
-  enabled per [1.1.7](#117-enable-debian-non-free-firmware-repositories).
-- Review the firmware-level host security attributes with
-  `fwupdmgr security`. The tool reports a [Host Security
-  ID](https://fwupd.github.io/libfwupdplugin/hsi.html) (HSI) and
-  gives per-test recommendations for failures. Treat **HSI-1 as the
-  minimum baseline**; systems below it should have firmware setup
-  options adjusted or the vendor contacted.
-- fwupdmgr may need to be installed:
+Applies to bare-metal Proxmox VE installations.
+Firmware management for passed-through devices must be
+coordinated with the corresponding guest workloads.
+
+**Measures**
+
+- Maintain an inventory of hardware devices and firmware versions.
+- Monitor vendor security advisories and firmware releases.
+- Identify supported firmware update mechanisms for each device.
+- Obtain firmware exclusively from trusted vendor or
+  distribution sources.
+- Verify firmware authenticity and signatures where supported.
+- Review firmware release notes, compatibility requirements,
+  dependencies, and known issues before deployment.
+
+Include applicable firmware for:
+
+- BIOS/UEFI.
+- BMC/IPMI, iDRAC, and iLO.
+- Network adapters.
+- Storage controllers and HBAs.
+- SSD, NVMe, and HDD devices.
+- Other security-relevant hardware components.
+
+Supported update mechanisms may include:
+
+- Vendor management suites, such as Dell Lifecycle Controller
+  or HPE Service Pack for ProLiant.
+- Vendor-specific Linux firmware update utilities.
+- Linux Vendor Firmware Service (LVFS) through `fwupd`.
+
+Runtime Firmware:
+
+Maintain the `pve-firmware` package through the configured
+Proxmox package repositories.
+
+Review available hardware-specific firmware packages as
+described in
+[1.1.7](#117-enable-debian-non-free-firmware-repositories).
 
 ```bash
-   sudo apt install fwupd
+apt-cache policy pve-firmware fwupd
 ```
-  
-- Where persistent firmware updates via LVFS are desired, review
-  available updates with the `fwupd` package shipped by Proxmox:
+
+> [!IMPORTANT]
+> Runtime firmware packages do not replace persistent
+> firmware updates for BIOS/UEFI, BMC, storage controllers,
+> or other devices requiring dedicated update procedures.
+>
+> Do not remove required Proxmox packages to resolve
+> conflicting firmware package dependencies.
+
+Firmware Updates Using fwupd:
+
+Where supported by the installed hardware, install `fwupd`
+from the configured package repositories.
 
 ```bash
-   fwupdmgr refresh
-   fwupdmgr get-devices
-   fwupdmgr get-updates
- ```
+apt update
+apt install fwupd
+```
 
- - Apply updates through the vendor-supported method during a
-   maintenance window:
+Review configured firmware sources and available devices:
 
- ```bash
-   fwupdmgr update
- ```
+```bash
+fwupdmgr get-remotes
+fwupdmgr refresh
+fwupdmgr get-devices
+fwupdmgr get-updates
+```
 
- - Back up device configuration before BIOS/UEFI or storage
-   controller updates and follow vendor instructions; some updates
-   can reset device configuration.
- - Reboots required by firmware updates must follow the cluster
-   maintenance procedures described in
-   [3.8 Protect Cluster Quorum and HA Fencing](#38-protect-cluster-quorum-and-ha-fencing).
- - Coordinate CPU microcode with
-   [1.1.8 Install CPU microcode](#118-install-cpu-microcode) and
-   verify mitigation status per
-   [6.1.4 Verify CPU Vulnerability Mitigations](#614-verify-cpu-vulnerability-mitigations).
- - Record firmware versions in the system inventory and re-check
-   for updates on a defined schedule.
+Review the available firmware updates before installation.
 
- > [!NOTE]
- > Proxmox ships its own fwupd package signed with the Proxmox
- > signing key for Secure Boot support. It intentionally does not
- > depend on udisks2 due to observed issues on hypervisors. Do not
- > add udisks2 to "fix" missing functionality.
+Apply approved updates to individual devices:
 
- > [!NOTE]
- > The HSI test set is x86 UEFI-centric and designed primarily
- > around laptop/desktop hardware. On servers some tests (for
- > example suspend-to-idle) are not applicable, and non-consumer
- > hardware may not report an HSI number at all. Use HSI as one
- > input, not an absolute pass/fail gate.
+```bash
+fwupdmgr update <<DEVICE_ID>>
+```
 
- > [!CAUTION]
- > Firmware updates can reset device configuration (BIOS/UEFI
- > settings, storage controller configuration) or change hardware
- > behavior. Test on non-critical systems first, maintain console
- > access, and keep recovery media available.
+Replace the example device identifier with the actual
+identifier reported by `fwupdmgr`.
 
- > [!CAUTION]
- > Do not apply firmware updates that require a reboot to a running
- > cluster node without first placing it into HA maintenance mode
- > and confirming quorum safety.
+> [!NOTE]
+> Proxmox provides its own fwupd package to support
+> Secure Boot using the Proxmox signing key.
+>
+> The Proxmox package does not recommend `udisks2`
+> due to observed issues on hypervisors.
+>
+> Do not install unnecessary additional storage-management
+> packages solely to enable optional fwupd functionality.
 
- Verification:
+Host Firmware Security:
 
- ```bash
-   fwupdmgr get-updates
-   fwupdmgr security
-   journalctl | grep -i firmware
- ```
+Where supported, review the firmware-level security
+attributes using:
 
- - Verify that no pending firmware updates remain, or that each
-   remaining update has a documented exception.
- - Review the host firmware security attributes reported by
-   fwupdmgr security and remediate any failing attributes.
- - Verify device firmware versions match the expected revisions
-   after a reboot.
- - Verify required functionality (storage, networking, boot) after
-   each update cycle.
+```bash
+fwupdmgr security
+```
 
- Execution Status
+Review the reported Host Security ID (HSI) and individual
+security attributes.
 
- - [ ] YES - Control implemented
- - [ ] NO  - Control not implemented
- - [ ] N/A - Control not applicable
- - [ ] EXCEPTION - Approved deviation
+- Investigate failed security checks.
+- Review applicable firmware configuration options.
+- Evaluate vendor-recommended security improvements.
+- Document unsupported or non-applicable checks.
+- Document approved security exceptions.
+
+> [!NOTE]
+> HSI results depend on the hardware platform and available
+> security measurements.
+>
+> Use HSI as an additional security assessment mechanism,
+> not as a universal compliance requirement.
+
+Maintenance and Recovery:
+
+Before applying firmware updates:
+
+- Back up relevant device and host configuration.
+- Review vendor-supported firmware recovery procedures.
+- Verify independent console access.
+- Ensure stable power throughout the update procedure.
+- Verify recent, independently recoverable backups.
+- Schedule an appropriate maintenance window.
+- Migrate or shut down affected virtual machines and containers.
+
+For clustered installations:
+
+- Maintain one node at a time unless the vendor-supported
+  procedure explicitly requires a different approach.
+- Use HA maintenance mode where applicable.
+- Account for guests not managed by HA.
+- Verify cluster quorum and remaining resource capacity.
+- Verify Ceph health and storage redundancy where applicable.
+
+See
+[3.8 Protect Cluster Quorum and HA Fencing](#38-protect-cluster-quorum-and-ha-fencing).
+
+> [!CAUTION]
+> Firmware updates may reset device configuration, interrupt
+> network or storage connectivity, change boot behavior,
+> or require a complete power cycle.
+>
+> Firmware downgrades may be unsupported or prevented
+> by anti-rollback mechanisms.
+>
+> Follow the vendor-supported update and recovery procedures.
+
+Verification:
+
+Where fwupd is used:
+
+```bash
+fwupdmgr get-devices
+fwupdmgr get-history
+fwupdmgr get-updates
+fwupdmgr security
+```
+
+Review firmware-related kernel messages:
+
+```bash
+journalctl -k -b | grep -i firmware
+```
+
+Additionally:
+
+- Verify that updated devices report the expected firmware revisions.
+- Review vendor advisories for devices not covered by LVFS.
+- Verify BIOS/UEFI and Secure Boot configuration.
+- Verify network and storage functionality.
+- Verify cluster communication and quorum.
+- Verify Ceph health where applicable.
+- Verify guest startup, migration, and backup functionality.
+- Record firmware versions and update results in the system inventory.
+- Document deferred updates and their associated risks.
+
+See
+[1.1.8 Install CPU microcode](#118-install-cpu-microcode)
+and
+[6.1.4 Verify CPU Vulnerability Mitigations](#614-verify-cpu-vulnerability-mitigations)
+for CPU microcode requirements.
+
+> [!WARNING]
+> Firmware update procedures require validation against
+> the specific hardware and firmware configuration.
+
+**Execution Status**
+
+- [ ] YES - Control implemented
+- [ ] NO  - Control not implemented
+- [ ] N/A - Control not applicable
+- [ ] EXCEPTION - Approved deviation
 
 ---
 
@@ -4273,6 +4366,10 @@ Proxmox and Debian packages.
 - Define remediation deadlines according to vulnerability severity
   and actual exposure.
 - Document vulnerabilities for which applicability cannot be determined.
+- Monitor hardware vendor security advisories.
+- Review applicable firmware vulnerabilities and updates.
+- Track firmware remediation independently of operating
+  system package updates.
 
 For Debian package comparisons, use:
 
@@ -5567,3 +5664,4 @@ All CIS control references - section numbers (e.g., **1.1.1**), Level tags (**Le
 | 0.9.1   | 2026-01-12 | HomeSecExplorer     | added: 2.1.5, Design principles                |   --------  |
 | 0.9.2   | 2026-02-09 | 23hp                | fix: 1.1.1, sshd Match 'End'                   | HomeSecExplorer |
 | 0.10.0   | 2026-12-09 | HomeSecExplorer & JamesOBenson | Expanded PVE hardening with safer CIS guidance, pveproxy and API controls, cluster protections, operational security, and guest isolation. | HomeSecExplorer |
+| 0.10.1 | 2026-12-15 | HomeSecExplorer & JamesOBenson | added: 1.1.9 Maintain Device Firmware; minor improvments. | HomeSecExplorer |
